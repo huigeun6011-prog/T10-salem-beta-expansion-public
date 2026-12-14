@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4차 살렘 수 진법에서 1/p의 β-전개는 순환하는가</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="track-bar" role="group" aria-label="독자 유형"><button type="button" data-track="lay">비전공자</button><button type="button" data-track="expert">전공자</button></div>
+<div class="layout">
+<nav id="toc" aria-label="목차"><h2>목차</h2><ol id="toc-list"></ol></nav>
+<main id="paper">
+
+<header class="title">
+  <h1>4차 살렘 수 진법에서 $1/p$의 $\beta$-전개는 순환하는가</h1>
+  <p class="subtitle">정확 계산을 이용한 가설 검증</p>
+  <p class="author">한희근 · ALEPH Studio 과제 T10</p>
+  <p class="date">작성일: 2026년 12월 14일</p>
+</header>
+
+<section class="abstract" aria-label="초록">
+  <h2 class="nonum">초록</h2>
+  <p>학교 수학에서 분수를 소수로 쓰면 항상 유한소수이거나 끝없이 반복되는 순환소수가 된다는 사실을 배운다. 그렇다면 이 성질은 10진법이 아닌 다른 진법에서도 성립할까? 더 나아가 밑이 정수가 아닌, $1$보다 큰 실수인 진법에서도 성립할까? 다른 수들에서는 이미 답이 알려져 있지만, ‘살렘 수’라 불리는 특별한 수의 경우만 아직 미해결로 남아 있다. 이 글은 그중 가장 단순한 ‘4차 살렘 수’ 진법에서 분수 $1/p$ ($p$는 소수)가 결국 순환하는지를 가설로 세우고 계산으로 검증한다.</p>
+<p>계산에서의 소수점 오차를 없애기 위해 매 단계에서 남는 값을 정수로만 표현해 정확히 저장하며, 계산을 반복하다 같은 값이 다시 나타나는지를 확인한다. 이 실험에서는 4차 살렘 수 3,957개에 대해 소수 $p\le97$ 범위(25개)의 $1/p$를 계산해 총 98,925쌍을 검사했다. 특히 $p=2$에서는 앞의 3,957개를 포함해 총 179,397개의 4차 살렘 수로 범위를 넓혀 계산했다.</p>
+<p>보관 자료의 98,925쌍 가운데 98,015쌍은 순환이 확정되었고, 910쌍은 계산 한도에 이르거나 재시도하지 않아 미결로 남았다(이 중 1쌍은 별도 계산으로 순환을 확인했다, <a class='ref' href='#sec-method'>5절</a>). $p=2$의 179,397쌍은 모두 순환했으며, 검사한 쌍에서 반례는 나오지 않았다. 또한 $1/2$에서는 순환이 시작되기 전 단계 수(순환 전 길이)가 $1$인 경우가 대부분이었으나, $p\ge47$의 확정된 쌍에서는 하나도 나타나지 않았다. 결론은 계산한 범위 안에서만 말한다.</p>
+
+</section>
+
+<section id="sec-howto">
+<h2 class="nonum">이 논문을 읽는 법</h2>
+<p>위쪽 단추로 <b>비전공자</b>용 글과 <b>전공자</b>용 글을 바꾼다. 두 글은 절 제목과 순서가 같다. 비전공자용은 학교에서 배우는 분수·순환소수와 이차방정식, 등비급수 정도로 따라갈 수 있게 쓰고 그림으로 돕는다. 어려운 증명은 “증명 보기”로 접어 두었으니 건너뛰어도 이어서 읽을 수 있다. 전공자용은 정의와 정리를 식으로 적었다. 새 기호는 처음 나오는 자리에서 정의한다.</p>
+<p>이 글의 결과는 세 가지로 구분된다. 본문에 증명이 있거나 “증명 보기”로 접어 둔 것은 이 글이 증명한 것이다. 문장 끝에 [번호]가 달린 것은 남이 증명한 결과를 인용한 것이다. “줄거리”라고 적은 것은 핵심 아이디어만 쓴 것이다. “알려진 정리”라고 밝히고 증명을 생략한 것(대수학의 기본정리, 가우스 보조정리)도 인용에 해당한다.</p>
+<p class="track-expert">전공자용 글의 증명은 학사 과정 수준의 독자가 아는 계산을 줄여 쓴다. 정리 13의 증명은 (A)의 항등식 가운데 (i)와 (iv)의 전개를 쓰지 않았고, 보조정리 11의 부호 계산과 3.1절의 “$P$가 4차 살렘 수의 최소다항식일 조건”은 결과만 쓴다. 이 부분의 전체는 Lean 형식 증명(<code>lean/</code>)에 있고, 찾는 법은 부록 B에 있다. $\mathbb{Q}(\beta)$는 유리수체 $\mathbb{Q}$에 $\beta$를 첨가해 얻는 체이고, $\mathbb{Z}[\beta]$는 $\beta$에 정수 계수 다항식을 대입해 얻는 값의 집합이다. 증명 없이 쓰는 기본 사실은 대수학의 기본정리, 오일러 정리($\gcd(b,n)=1$이면 $b^{\varphi(n)}\equiv1\pmod n$), 대칭식으로 얻는 거듭제곱합이 정수라는 성질, 대수적 정수의 합과 곱이 대수적 정수라는 성질, $\prod_i(u-\sigma_i(z))$가 $z$를 곱하는 $\mathbb{Q}$-선형사상의 특성다항식과 같다는 성질, $\mathbb{Z}[\beta]$의 임베딩 상이 격자라는 사실(2.7절), $e$, $\pi$, $2^{\sqrt2}$가 초월수라는 사실이다.</p>
+<p class="hint">이 웹판에서는 점선 밑줄이 있는 기호(주로 전공자용과 부록 A)에 마우스를 올리거나 누르면 뜻이 나오고, “그림 2”, “표 3”(전공자용의 “정리 1” 등) 같은 참조에 마우스를 올리면 내용이 미리 보인다.</p>
+
+</section>
+
+<section id="sec-intro">
+<h2>1. 서론</h2>
+<div class="track-lay">
+<p>학교 수학에서 다음 사실을 배운다.</p>
+<blockquote>유리수(분수로 나타낼 수 있는 수)를 소수로 쓰면 유한소수이거나 순환소수이다.</blockquote>
+<p>예를 들어 $3/8=0.375$는 세 자리에서 끝나는 유한소수이고, $1/7=0.142857\,142857\ldots$은 $142857$이 끝없이 되풀이되는 순환소수이다. 유한소수는 $0$이 되풀이되는 순환소수로 볼 수 있다(예: $0.375=0.375000\ldots$). 이렇게 보면 위의 사실은 “모든 유리수는 결국 순환하는 소수이다” 한 문장으로 줄어든다. 이 사실은 증명 없이 받아들이는 경우가 많다. 이 글은 증명을 직접 확인하는 것(<a class="ref" href="#sec-integer">2.2절</a>)에서 출발한다.</p>
+<p>그런데 이 사실은 10진법(한 자리 올라갈 때마다 $10$배가 되는 진법, 여기서 $10$을 이 진법의 <b>밑</b>이라 한다)으로 쓴 소수에 대한 이야기이다. 그래서 두 가지를 묻게 된다.</p>
+<ol>
+<li>2진법, 3진법처럼 10이 아닌 정수를 밑으로 쓰는 진법에서도 같은 사실이 성립하는가?</li>
+<li>진법의 밑은 꼭 정수여야 하는가? $1.618\ldots$처럼 정수가 아닌 수를 밑으로 써도 같은 사실이 성립하는가?</li>
+</ol>
+<p>첫째 질문의 답은 “그렇다”이고 <a class="ref" href="#sec-integer">2.2절</a>에서 증명한다. 둘째 질문의 답은 밑이 어떤 수인지에 따라 갈린다. 어떤 밑에서는 성립한다고 증명되어 있고, 어떤 밑에서는 성립하지 않는 분수가 반드시 있다고 증명되어 있다. 하지만 <b>살렘 수</b>라는 종류의 수를 밑으로 쓸 때만은, 모든 유리수가 순환하는지 아니면 순환하지 않는 유리수가 있는지 아직 증명도 반증도 되어 있지 않다.</p>
+<p>이 글은 살렘 수 가운데 가장 단순한 경우(4차 살렘 수)를 밑으로 쓸 때, $1/p$($p$는 소수)가 결국 순환하는지를 컴퓨터로 오차 없이 계산해 확인한다. 지금은 살렘 수가 무엇인지 몰라도 된다(2.4~2.5절에서 설명한다. 그때까지는 “특별한 성질을 가진 $1$보다 큰 수의 한 종류”로만 알아 두면 된다). 글의 길은 이렇다. 2.1~2.2절: 정수 밑에서 왜 순환하는가. 2.3절: 밑이 정수가 아니면 무엇이 달라지는가. 2.4~2.5절: 그 차이를 가르는 “켤레”와 살렘 수. 2.6~2.7절: 어떤 밑에서 되고 안 되는지와 그 이유. 3~5절: 알려진 결과, 가설, 계산 방법. 6~8절: 계산 결과와 결론. 증명이 아니라 계산으로 가설을 점검하므로, 결론은 계산한 범위 안에서만 말한다.</p>
+</div>
+<div class="track-expert">
+<p>$\mathbb{Q}$는 유리수 전체의 집합이다. 학교 수학의 사실: $x\in\mathbb{Q}$의 10진 전개는 결국 순환한다(유한 전개는 $0$이 반복되는 것으로 본다).</p>
+<p>질문. 밑 <span class="sym" data-sym="beta">$\beta>1$</span>에 대해 $\mathrm{Per}(\beta)$를 “그리디 $\beta$-전개가 결국 순환하는 $x\in[0,1)$의 집합”이라 하자(<a class="ref" href="#def-beta">정의 3</a>). 어떤 $\beta$에서 $\mathbb{Q}\cap[0,1)\subseteq\mathrm{Per}(\beta)$인가?</p>
+<ul>
+<li>$\beta\in\mathbb{Z}_{\ge2}$: 성립 (<a class="ref" href="#thm-integer">정리 1</a>).</li>
+<li>$\beta$가 피조 수: 성립<a class="cite ref" href="#bib-schmidt1980">[9]</a>.</li>
+<li>$\beta$가 피조 수도 살렘 수도 아님: 성립하지 않음<a class="cite ref" href="#bib-schmidt1980">[9]</a>.</li>
+<li>$\beta$가 살렘 수: 미해결(Schmidt 추측)<a class="cite ref" href="#bib-schmidt1980">[9]</a><a class="cite ref" href="#bib-baker2017">[1]</a>.</li>
+</ul>
+<p>이 연구의 가설: <a class="ref" href="#hyp-1">가설 1</a>.</p>
+</div>
+<p><b>이 연구가 한 일.</b> 4차 살렘 수 밑에서 $1/p$($p\le97$인 소수)가 순환하는지를 정수만 쓰는 오차 없는 계산으로 98,925쌍($p=2$는 179,397쌍)에 대해 확인했다. 98,015쌍에서 순환이 확정되었고 반례는 없었으며, 910쌍은 계산 한도 안에서 판정하지 못했다(<a class="ref" href="#sec-results">6절</a>). 모든 쌍에서 순환한다는 증명은 아니다.</p>
+</section>
+
+<section id="sec-background">
+<h2>2. 배경</h2>
+<p><b>이 절은 배경이다.</b> 본론(3절 이후)을 읽는 데 필요한 개념을 2.1~2.7절에서 차례로 정의한다. 이미 아는 부분은 건너뛰어도 된다.</p>
+
+<section id="sec-place">
+<h3>2.1 진법과 자릿값</h3>
+<div class="track-lay">
+<p>$375$라는 수는 익히 “삼백 칠십 오”로 읽힌다. 이를 수식으로 쓰면 ‘백’이 $3$개, ‘십’이 $7$개, ‘일’이 $5$개이므로 $3\times100+7\times10+5\times1$과 같이 표현할 수 있다. 순서대로 놓인 숫자 각각에 정해진 값을 곱하여 더한 셈이다. 이때의 $1,\,10,\,100$처럼 각 자리가 나타내는 값을 <b>자릿값</b>이라 한다. 오른쪽 끝($1$)을 기준으로 왼쪽으로 한 칸 갈 때마다 $10$배가 되고, 소수점을 찍고 오른쪽으로 한 칸 갈 때마다 $\frac1{10}$배가 되어 $\frac1{10},\ \frac1{100},\ \frac1{1000}$이 된다. 예를 들어</p>
+\[0.375=3\times\tfrac1{10}+7\times\tfrac1{100}+5\times\tfrac1{1000}\]
+<p>이다(<a class="ref" href="#fig-place">그림 1</a>).</p>
+<p>자릿값을 거듭제곱으로 쓰면 $10^2=100$, $10^1=10$이다. 오른쪽으로 한 칸 갈 때마다 $10$으로 나누면 지수가 $1$씩 줄어들므로, $10^1=10$에서 한 칸 더 가면 $10^0=1$이 되고, 소수점 아래로는 $10^{-1}=\frac1{10}$, $10^{-2}=\frac1{100}$, $10^{-3}=\frac1{1000}$이 된다($10^{-k}$는 $\frac1{10^k}$을 줄여 쓴 것이다). 따라서 소수점 아래 $k$번째 자리의 자릿값은 $10^{-k}$이다.</p>
+<p>밑이 $10$이 아니어도 같은 방식이다. <b>밑</b>을 $b$라 하면 자릿값은 $b^0, b^1, b^2,\ldots$이고 소수점 아래 $k$번째 자리의 자릿값은 $b^{-k}$이며, 각 자리에는 $0$부터 $b-1$까지의 숫자를 쓴다. 2진법($b=2$)에서는 자릿값이 $1,2,4,8,\ldots$이고 소수점 아래로는 $\frac12,\frac14,\frac18,\ldots$이다. 예를 들어 $0.101_{(2)}=\frac12+0\times\frac14+\frac18=0.625$이다.</p>
+<p>밑은 $2$ 이상의 정수로 둔다. 밑이 $1$이면 자릿값이 모두 $1$이고 쓸 수 있는 숫자가 $0$뿐($0$부터 $b-1=0$까지)이어서 $0$밖에 나타낼 수 없다. 밑이 $0$이면 이 문제가 더 심해져, $0^1,0^2,\ldots$은 모두 $0$이고 $1$의 자리 $0^0$이나 소수점 아래 자릿값 $0^{-1}=\frac10$은 아예 정의할 수 없다.</p>
+<p><b>왜 $1$보다 작은 수만 보는가.</b> 어떤 수든 정수 부분과 소수점 아래 부분으로 나뉜다. 예를 들어 $375.25=375+0.25$이다. 정수 부분은 소수점 왼쪽의 유한한 자리로 끝난다. 숫자가 끝없이 이어지는지, 반복되는지는 소수점 아래 부분에서만 정해진다. 소수점 아래 부분은 $0$ 이상 $1$ 미만이다. 그래서 순환 여부를 알아보려면 $0$ 이상 $1$ 미만의 수만 보면 된다. 이 글에서 다룰 $1/p$도 $1$보다 작다.</p>
+</div>
+<div class="track-expert">
+<p><b>정의.</b> 정수 <span class="sym" data-sym="b">$b\ge2$</span>를 밑, $x\in[0,1)$를 전개할 수라 한다. $b$진 전개는 정수열 <span class="sym" data-sym="dk">$d_1,d_2,\ldots$</span>($d_k\in\{0,1,\ldots,b-1\}$는 $k$번째 자리 숫자)로서</p>
+\[
+x=\sum_{k=1}^{\infty} d_k\,b^{-k},
+\]
+<p>이다. $b^{-k}=1/b^{k}$는 $k$번째 자리의 자릿값이다. 유한 전개는 어느 지점 이후 $d_k=0$인 것으로 본다. $b=0$이면 $b^{-k}$가 정의되지 않고, $b=1$이면 숫자 집합이 $\{0\}$이어서 $x=0$만 나타낸다.</p>
+<p>$y\ge0$이면 $y=\lfloor y\rfloor+\{y\}$이고 $\lfloor y\rfloor$(내림, $y$ 이하의 가장 큰 정수)의 전개는 유한하므로, 순환 여부는 $\{y\}\in[0,1)$이 정한다.</p>
+</div>
+<figure class="track-lay" id="fig-place" data-label="그림 1"><div class="fig-body" id="fig-place-app"></div><figcaption>그림 1. 자릿값과 $0.375$.</figcaption></figure>
+</section>
+
+<section id="sec-integer">
+<h3>2.2 정수 진법에서 유리수는 왜 순환하는가</h3>
+<div class="track-lay">
+<p>10진법에서 $1/7$을 직접 계산해 보자. 한 번에 한 자리씩 구한다. 나누어지는 수에 $10$을 곱해 $7$로 나누고, 몫을 자리 숫자로, 남은 수를 <b>나머지</b>로 둔다. 다음 단계는 그 나머지에 $10$을 곱해 다시 $7$로 나눈다(표에서 같은 색으로 표시한 나머지들이 다음 행의 첫 수로 이어진다).</p>
+<table class="num div-flow">
+<thead><tr><th>단계</th><th>계산</th><th>자리 숫자(몫)</th><th>나머지</th></tr></thead>
+<tbody>
+<tr><td>처음</td><td></td><td></td><td><span class="rem-tag rem-c0">1</span></td></tr>
+<tr class="row-repeat"><td>1</td><td><span class="rem-tag rem-c0">1</span> $\times10=10=7\times1+$ <span class="rem-tag rem-c1">3</span></td><td>1</td><td><span class="rem-tag rem-c1">3</span></td></tr>
+<tr><td>2</td><td><span class="rem-tag rem-c1">3</span> $\times10=30=7\times4+$ <span class="rem-tag rem-c2">2</span></td><td>4</td><td><span class="rem-tag rem-c2">2</span></td></tr>
+<tr><td>3</td><td><span class="rem-tag rem-c2">2</span> $\times10=20=7\times2+$ <span class="rem-tag rem-c3">6</span></td><td>2</td><td><span class="rem-tag rem-c3">6</span></td></tr>
+<tr><td>4</td><td><span class="rem-tag rem-c3">6</span> $\times10=60=7\times8+$ <span class="rem-tag rem-c4">4</span></td><td>8</td><td><span class="rem-tag rem-c4">4</span></td></tr>
+<tr><td>5</td><td><span class="rem-tag rem-c4">4</span> $\times10=40=7\times5+$ <span class="rem-tag rem-c5">5</span></td><td>5</td><td><span class="rem-tag rem-c5">5</span></td></tr>
+<tr><td>6</td><td><span class="rem-tag rem-c5">5</span> $\times10=50=7\times7+$ <span class="rem-tag rem-c0">1</span></td><td>7</td><td><span class="rem-tag rem-c0">1</span></td></tr>
+<tr class="row-repeat"><td>7</td><td><span class="rem-tag rem-c0">1</span> $\times10=10=7\times1+$ <span class="rem-tag rem-c1">3</span></td><td>1</td><td><span class="rem-tag rem-c1">3</span></td></tr>
+<tr><td>8</td><td><span class="rem-tag rem-c1">3</span> $\times10=30=7\times4+$ <span class="rem-tag rem-c2">2</span></td><td>4</td><td><span class="rem-tag rem-c2">2</span></td></tr>
+</tbody>
+</table>
+<p>여섯 단계 뒤 나머지가 처음과 같은 $1$이 되었고, 7단계의 계산은 1단계와, 8단계의 계산은 2단계와 완전히 같다. 다음 자리 숫자와 다음 나머지는 지금의 나머지만 알면 정해지므로, 소수점 아래 7번째 자리부터는 1~6번째 자리의 계산이 통째로 되풀이된다. 그래서 $1/7=0.142857\,142857\ldots$이다(<a class="ref" href="#fig-remainder">그림 2</a>, 나머지가 되돌아오는 곳은 직각으로 꺾인 선으로 표시했다).</p>
+<p><b>왜 반드시 되풀이되는가.</b> 정수를 $7$로 나눈 나머지는 반드시 $0,1,\ldots,6$의 $7$가지 중 하나로만 나온다. 따라서 처음 나머지를 포함해 나머지가 $8$개 나오면(나눗셈을 $7$번 이상 하면) 같은 값이 반드시 두 번 이상 등장한다(가능한 값의 수보다 많이 뽑으면 같은 값이 겹친다는 원리로, 비둘기집 원리라 한다). 같은 나머지가 두 번 나오면 그다음부터는 같은 계산이 되풀이된다. 분모가 $n$인 분수도 마찬가지이다. 계산 도중 나머지가 $0$이 나오면 그 뒤 숫자가 모두 $0$인 유한소수로 끝나고, 나머지가 $0$이 나오지 않는다면 가능한 값은 $1,\ldots,n-1$의 $(n-1)$가지뿐이므로 나머지가 $n$개 나오면 비둘기집 원리에 따라 반드시 같은 값이 겹쳐 반복이 확정된다. 이것이 학교에서 배우는 사실의 이유이다.</p>
+<p>이 논리는 10진법에만 쓰인 것이 아니다. 밑이 $b$이면 $10$ 대신 $b$를 곱할 뿐이다. 예를 들어 2진법에서 $1/3$은 나머지가 $1\to2\to1$로 돌아와 $0.010101\ldots_{(2)}$이다. 따라서 밑이 $2$ 이상의 정수이면 어떤 분수도 결국 순환한다.</p>
+<p><b>“결국”이라고 쓰는 이유.</b> 반복이 첫 자리부터 시작하지 않을 수도 있다. $1/6$은 나머지가 $1\to4\to4$이므로 $0.1666\ldots$이다. 첫 숫자 $1$ 뒤부터 $6$이 반복된다. 되풀이가 시작되기 전의 구간의 길이를 <b>순환 전 길이</b>, 되풀이되는 부분의 길이를 <b>반복 길이</b>라 부른다. $1/6$은 순환 전 길이가 $1$, 반복 길이가 $1$이다. 그래서 정확한 표현은 “결국 순환한다”이다.</p>
+<details><summary>더 알아보기: 반복이 어디서 시작하고 얼마나 긴가 (건너뛰어도 된다)</summary>
+<p>기약분수 $a/n$에서 분모 $n$과 밑 $b$의 공약수(함께 나누어떨어지는 자연수)가 $1$뿐이면(서로소이면) 반복은 첫 자리부터 시작한다. 이유는 이렇다. 계산 과정에서 나온 서로 다른 두 나머지 $r\ne r'$가 다음 단계에서 같은 나머지로 합쳐졌다고 가정하자. 그러면 $b\times r$과 $b\times r'$을 $n$으로 나눈 나머지가 같으므로, 두 수의 차 $b(r-r')$이 $n$의 배수여야 한다. 그런데 $b$와 $n$의 공약수가 $1$뿐이므로 $r-r'$ 자체가 $n$의 배수여야 하는데, $r$과 $r'$는 모두 $0$ 이상 $n-1$ 이하의 서로 다른 수라 불가능하다. 즉 서로 다른 나머지가 같은 다음 나머지로 합쳐지는 일이 없으므로, 처음으로 겹치는 나머지는 맨 처음 나머지 $a$일 수밖에 없다.</p>
+<p>그러면 반복 길이는 어떻게 정해질까? 한 단계마다 나머지에 $b$를 곱해 $n$으로 나눈 나머지를 취하므로, $k$단계 뒤의 나머지는 $a\times b^k$를 $n$으로 나눈 나머지와 같다. 이것이 맨 처음 나머지 $a$와 같아지려면 $a(b^k-1)$이 $n$의 배수여야 하고, 기약분수라 $a$와 $n$의 공약수가 $1$뿐이므로 $b^k-1$이 $n$의 배수, 곧 $b^k$를 $n$으로 나눈 나머지가 $1$이어야 한다. 따라서 반복 길이는 $b^k$를 $n$으로 나눈 나머지가 $1$이 되는 가장 작은 자연수 $k$이다. 예를 들어 $b=10,\ n=7$이면 $10,10^2,\ldots,10^6$을 $7$로 나눈 나머지가 $3,2,6,4,5,1$이므로 $k=6$이다. 한편 $1$부터 $n$까지의 자연수 가운데 $n$과 공약수가 $1$뿐인 수의 개수를 $\phi(n)$(오일러 파이 함수)이라 하면, 오일러 정리에 따라 $b^{\phi(n)}$을 $n$으로 나눈 나머지는 언제나 $1$이다. 따라서 최소 길이 $k$는 반드시 $\phi(n)$의 약수가 된다(예: $\phi(7)=6$). 엄밀한 증명은 전공자용 글의 정리 2에 있다.</p>
+</details>
+</div>
+<div class="track-expert">
+<p><b>설정.</b> 정수 <span class="sym" data-sym="b">$b\ge2$</span>, 정수 $n\ge1$, $a\in\{0,\ldots,n-1\}$, <span class="sym" data-sym="frac">$x=a/n$</span>. $r_0=a$이고 $k\ge0$에서</p>
+\[
+d_{k+1}=\left\lfloor \frac{b\,r_k}{n}\right\rfloor,\qquad r_{k+1}=b\,r_k-n\,d_{k+1}.
+\]
+<p>여기서 <span class="sym" data-sym="rk">$r_k$</span>는 $k$단계의 나머지, <span class="sym" data-sym="dk">$d_{k+1}$</span>은 $(k+1)$번째 자리 숫자이다. $0\le r_k&lt;n$이고 $x=\sum_{k\ge1} d_k b^{-k}$이다.</p>
+</div>
+<figure class="track-lay" id="fig-remainder" data-label="그림 2">
+  <div class="fig-body" id="fig-remainder-app"></div>
+  <figcaption>그림 2. 나눗셈의 나머지가 다시 나오면 그때부터 반복된다(상자 위의 $r_0, r_1, \ldots$은 단계별 나머지). 기본: $1/7$, 단추로 $1/6$이나 다른 분수·진법을 볼 수 있다.</figcaption>
+</figure>
+<div class="track-expert">
+<div class="thm" id="thm-integer" data-label="정리 1">
+<p><b>정리 1.</b> <i>위 설정에서 $(d_k)$는 결국 순환한다. 곧 $i&lt;j$인 $i,j\le n$이 있어 모든 $k\ge i+1$에서 $d_{k+(j-i)}=d_k$이다.</i></p>
+</div>
+<div class="proof">
+<p><b>증명.</b> $r_0,\ldots,r_n$은 $n+1$개이고 값은 $\{0,\ldots,n-1\}$에 있으므로 <span class="sym" data-sym="ij">$r_i=r_j$ ($i&lt;j$)</span>인 쌍이 있다(비둘기집 원리). $(d_{k+1},r_{k+1})$은 $r_k$만의 함수이므로 모든 $k\ge i$에서 $r_{k+j-i}=r_k$이고 $d_{k+1+j-i}=d_{k+1}$이다. <span class="qed">∎</span></p>
+</div>
+<div class="thm" id="thm-euler" data-label="정리 2">
+<p><b>정리 2.</b> <i>$\gcd(a,n)=\gcd(b,n)=1$이면 $r_0=r_\tau$인 $\tau\ge1$이 있고, 가장 작은 그런 $\tau$는 <span class="sym" data-sym="ord">$\operatorname{ord}_n(b)=\min\{k\ge1: b^k\equiv1 \pmod n\}$</span>이며 <span class="sym" data-sym="phi">$\varphi(n)$</span>의 약수이다($\varphi(n)$은 $1,\ldots,n$ 가운데 $n$과 서로소인 수의 개수).</i></p>
+</div>
+<div class="proof">
+<p><b>증명.</b> $r_{k+1}\equiv b\,r_k\pmod n$이므로 $r_k\equiv a\,b^k\pmod n$. $\gcd(b,n)=1$이므로 $b\,r\equiv b\,r'\pmod n$이면 $r\equiv r'$이고, $0\le r,r'&lt;n$이므로 $r=r'$이다. 따라서 $r_i=r_j$ ($i&lt;j$)가 최소의 $i$에서 일어난다고 하면 $i\ge1$일 때 $r_{i-1}=r_{j-1}$이 되어 최소성에 모순이다. 곧 $i=0$이다. $r_\tau=r_0\iff a b^\tau\equiv a\iff b^\tau\equiv1$ ($\gcd(a,n)=1$)이므로 최소 $\tau=\operatorname{ord}_n(b)$이다. 오일러 정리 $b^{\varphi(n)}\equiv1\pmod n$에서 $\varphi(n)=q\tau+s$ ($0\le s&lt;\tau$)로 쓰면 $b^{s}\equiv1$이므로 $s=0$이다. <span class="qed">∎</span></p>
+</div>
+</div>
+</section>
+
+<section id="sec-beta">
+<h3>2.3 정수가 아닌 밑: $\beta$-전개</h3>
+<div class="track-lay">
+<p>자릿값 $b^{-k}$는 $b$가 정수일 때만 뜻이 있는 것이 아니다. $1$보다 큰 어떤 실수 $\beta$로도 자릿값 $\beta^{-1},\beta^{-2},\ldots$를 만들 수 있다(밑이 $0$과 $1$ 사이면 $1/\beta>1$인 진법의 자리를 소수점 기준으로 왼쪽과 오른쪽으로 뒤집은 것과 같아서, $1$보다 큰 밑만 다루면 된다). 예를 들어 <b>황금비</b> $\varphi$는 방정식 $x^2=x+1$을 만족하는 양수이다(이차방정식 $x^2-x-1=0$을 근의 공식으로 풀면 $\varphi=\frac{1+\sqrt5}{2}=1.618\ldots$이다; 이 글에서 황금비는 $\varphi$로, 일반적인 밑은 $\beta$로 쓰며 2.2절의 오일러 함수 $\phi(n)$과는 다른 기호이다). 황금비를 밑으로 쓰면 자릿값은 $\frac1\varphi=\frac{\sqrt5-1}{2}=0.618\ldots$, $\frac1{\varphi^2}=\frac{3-\sqrt5}{2}=0.381\ldots$, $\frac1{\varphi^3}=\sqrt5-2=0.236\ldots$이다. 각 자리에는 $0$부터 $\beta$보다 작은 가장 큰 정수까지의 숫자를 쓴다. 황금비에서는 $0$과 $1$만 쓴다.</p>
+<p>정수가 아닌 밑에서는 같은 수를 여러 방법으로 쓸 수 있다. 황금비 $\varphi$는 $\varphi^2=\varphi+1$을 만족한다. 양변을 $\varphi^2$으로 나누면 $1=\varphi^{-1}+\varphi^{-2}$이므로 밑 $\varphi$에서 $1=(0.11)_\varphi$이다. 또 $\varphi^2=\varphi+1$의 양변을 $\varphi^4$으로 나누면 $\varphi^{-2}=\varphi^{-3}+\varphi^{-4}$를 얻는다. 따라서</p>
+\[(0.11)_\varphi=\varphi^{-1}+\varphi^{-2}=\varphi^{-1}+(\varphi^{-3}+\varphi^{-4})=(0.1011)_\varphi\]
+<p>이다. “순환하는가”를 물으려면 어느 표현을 볼지 정해야 한다. 표준 선택은 <b>그리디 방식</b>(매 자리에서 넣을 수 있는 가장 큰 숫자를 고르는 방식)이며, 이 글에서 $\beta$-전개는 언제나 이것을 뜻한다. $[0,1)$에 정의한 그리디 계산을 $1$에서 시작하는 방법은 3.1절에서 설명한다.</p>
+<p>실수 진법에서도 순환 여부를 볼 때는 $0$ 이상 $1$ 미만의 수($0\le x&lt;1$)만 다루면 된다. 어떤 양수 $y\ge1$이든 $\beta^m\le y&lt;\beta^{m+1}$인 정수 $m$을 잡아 소수점 왼쪽의 $\beta^m,\ldots,\beta^0$ 자리를 유한 번 떼어 내면 결국 $0\le x&lt;1$인 소수점 아래 부분만 남기 때문이다(또는 $\beta^{m+1}$로 나누어 소수점 위치만 유한 칸 옮긴 것과 같다).</p>
+<p>그리디 방식은 다음 계산과 같다. 수 $x$($0\le x&lt;1$)에 $\beta$를 곱해 정수 부분을 떼어 그 자리의 숫자로 쓰고, 남은 부분에 같은 일을 되풀이한다. 곱해서 정수 부분을 떼는 것이 “자릿값 $\frac1\beta$에 넣을 수 있는 가장 큰 숫자를 고르는 것”과 같다. 사실 이 규칙은 <a class="ref" href="#sec-integer">2.2절</a>의 정수 나눗셈을 그대로 일반화한 것이다. 밑이 정수 $b$이고 $x=r/n$일 때, $b$를 곱해 정수 부분을 떼어 내는 일은 $br$을 $n$으로 나눈 몫을 구하는 것과 같고, $k$단계 뒤의 남은 부분 $x_k$는 나머지 $r_k$를 $n$으로 나눈 $r_k/n$과 같다. 예를 들어 황금비를 소수 셋째 자리까지 끊은 $\beta=1.618$, $x=0.7$이면</p>
+<ul>
+<li>$0.7\times1.618=1.1326$ → 첫 숫자 $1$, 남은 부분 $0.1326$</li>
+<li>$0.1326\times1.618\approx0.2145$ → 둘째 숫자 $0$, 남은 부분 $0.2145$</li>
+<li>$0.2145\times1.618\approx0.3471$ → 셋째 숫자 $0$, 남은 부분 $0.3471$</li>
+</ul>
+<p>이므로 $0.7=(0.100\ldots)_\beta$이다(<a class="ref" href="#fig-greedy">그림 3</a>).</p>
+<p><b>새로 생기는 문제.</b> 정수 밑에서는 분모가 $n$일 때 나머지 값으로 가능한 후보가 $0,\ldots,n-1$로 유한했으므로 순환이 보장되었다. 하지만 정수가 아닌 밑에서는 이 논리를 쓸 수 없다. 위의 예에서 남은 부분은 $0.1326,\ 0.2145,\ 0.3471,\ldots$처럼 제각각이고, 앞으로 어떤 값이 나올지 미리 적어 둘 수 없다. 따라서 이 논리만으로는 같은 값이 다시 나온다고 보장할 수 없다. 그래서 “밑이 정수가 아닐 때도 유리수가 결국 순환하는가”는 답을 찾기 어려운 질문이 된다.</p>
+<p>$k$단계 뒤에 남은 부분을 $x_k$, $k$번째 자리 숫자를 $d_k$라 하자($x_0$은 처음 수). $x_i=x_j$($i&lt;j$)인 쌍 가운데 $j$가 가장 작은 것(가장 이른 재방문)을 잡으면, $i$가 <b>순환 전 길이</b>이고 $j-i$가 <b>반복 길이</b>이다. 이 글에서 두 길이는 모두 이 뜻이다.</p>
+</div>
+<div class="track-expert">
+<div class="thm def" id="def-beta" data-label="정의 3">
+<p><b>정의 3.</b> <span class="sym" data-sym="beta">$\beta>1$</span>, <span class="sym" data-sym="x">$x\in[0,1)$</span>에 대해</p>
+\[
+T_\beta(x)=\beta x-\lfloor\beta x\rfloor,\qquad x_0=x,\quad x_{k}=T_\beta(x_{k-1}),\quad d_k=\lfloor\beta x_{k-1}\rfloor\qquad(k\ge1).
+\]
+<p>$\lfloor y\rfloor$는 $y$ 이하의 가장 큰 정수이고 <span class="sym" data-sym="Tbeta">$T_\beta$</span>는 “$\beta$배 후 정수 부분 제거” 사상이며 <span class="sym" data-sym="xk">$x_k$</span>는 $k$단계 뒤의 남은 부분, $d_k\in\{0,\ldots,\lceil\beta\rceil-1\}$는 $k$번째 자리 숫자이다($\lceil\beta\rceil$는 $\beta$ 이상의 가장 작은 정수).</p>
+\[
+x=\sum_{k=1}^{\infty} d_k\,\beta^{-k}\qquad(\text{그리디 }\beta\text{-전개}).
+\]
+<p>점화식을 되풀이하면 $x_n=\sum_{k=1}^{m}d_{n+k}\beta^{-k}+\beta^{-m}x_{n+m}$이고 $m\ge1$에서 $0\le x_{n+m}&lt;1$이므로 마지막 항은 $m\to\infty$에서 $0$으로 간다. 따라서 $x_n=x_{n'}$이면 이후의 자릿수가 모두 같고(사상이 결정적이다), 거꾸로 이후의 자릿수가 같으면 $x_n=x_{n'}$이다. 그래서 자릿수열의 순환과 상태의 순환은 같은 말이다.</p>
+<p>$x$의 전개가 결국 순환한다 $:\iff$ $x_i=x_j$인 $i&lt;j$가 존재한다. 이런 $x$ 전체의 집합을 $\mathrm{Per}(\beta)$라 쓴다.</p>
+<p>순환하는 $x$에서는 $x_i=x_j$인 $i&lt;j$ 가운데 $j$가 가장 작은 것(가장 이른 재방문)을 잡고, 그 $j$와 같은 상태가 처음 나온 번호를 $i$라 한다. $x_0,\ldots,x_{j-1}$이 서로 다르므로 $i$는 하나로 정해진다. <b>순환 전 길이</b> $\mu=i$, <b>반복 길이</b> $\lambda=j-i$라 한다. 임의의 반복 쌍을 쓰면 $(i+1,j+1)$이나 $(i,\,i+2(j-i))$도 반복 쌍이라 길이가 달라지므로 이렇게 정한다. 이 글에서 “순환 전 길이”와 “반복 길이”는 모두 이 뜻이다. $d_{i+1}$부터 자릿수는 $\lambda$마다 되풀이된다. 더 짧은 주기 $q$가 어느 시점부터 성립하면, 비교할 두 자리를 $\lambda$의 충분히 큰 배수만큼 앞으로 옮겨 꼬리 전체에서도 성립함을 알 수 있다. 그러면 $d_{i+1}$과 $d_{i+q+1}$부터의 꼬리가 같아서 $x_i=x_{i+q}$인데, $i+q&lt;j$라 가장 이른 재방문에 어긋난다. 그래서 $\lambda$는 자릿수열의 가장 짧은 반복 길이이기도 하다. 만약 자릿수 꼬리가 $h&lt;i$에서 이미 주기 $q$로 시작한다면 $x_h=x_{h+q}$이다. 순환부의 $\lambda$개 상태는 서로 다르므로 그 꼬리의 주기 $q$는 $\lambda$의 배수이다. $x_h$와 $x_{h+\lambda}$를 각각 $q$의 같은 큰 배수만큼 옮기면 순환부에서 같은 상태가 되므로 $x_h=x_{h+\lambda}$이다. 그런데 $h+\lambda&lt;i+\lambda=j$여서 가장 이른 재방문에 어긋난다. 따라서 $i$는 가장 짧은 순환 전 길이이다.</p>
+</div>
+<p>$\beta=b\in\mathbb{Z}_{\ge2}$이면 $x_k=r_k/n$이고 <a class="ref" href="#sec-integer">2.2절</a>의 나머지 점화식과 <a class="ref" href="#thm-integer">정리 1</a>의 전개와 일치한다. 비유일성의 예(위치 표기이고 그리디 전개와는 다르다): $\beta^2=\beta+1$이면 $1=0.11=0.1011$이다. 같은 값에 여러 표기가 있고, 그리디 전개는 그중 하나를 고른다. 이 전개는 Rényi가 도입했고<a class="cite ref" href="#bib-renyi1957">[13]</a>, 허용되는 자리 숫자열의 조건은 Parry가 밝혔다<a class="cite ref" href="#bib-parry1960">[12]</a>.</p>
+</div>
+<figure class="track-lay" id="fig-greedy" data-label="그림 3">
+  <div class="fig-body" id="fig-greedy-app"></div>
+  <figcaption>그림 3. $\beta$-전개의 한 단계. 각 단계에서 $\beta x_k = d_{k+1} + x_{k+1}$을 계산해 정수 부분 $d_{k+1}$을 자리 숫자로 떼고 남은 부분 $x_{k+1}$을 다음 단계로 넘긴다. 단추로 진법과 분수를 바꿔 가며 단계별로 확인할 수 있다.</figcaption>
+</figure>
+</section>
+
+<section id="sec-conjugates">
+<h3>2.4 다항식의 근과 켤레</h3>
+<div class="track-lay">
+<p><a class="ref" href="#sec-beta">2.3절</a>에서 본 황금비 $\varphi=\frac{1+\sqrt5}{2}=1.618\ldots$는 방정식 $x^2-x-1=0$의 양의 해이다. 이 방정식에는 다른 해가 하나 더 있는데, $\frac{1-\sqrt5}{2}=-0.618\ldots$이다. 이 다른 해를 $\varphi$의 <b>켤레</b>라 하고 $\varphi'$로 쓴다. 켤레를 보는 까닭은 이렇다. 진법 계산에서 $\varphi$를 곱하는 일을 켤레에도 똑같이 해 볼 수 있고, 켤레가 얼마나 큰지가 계산이 얌전하게 돌아가는지를 가른다(<a class="ref" href="#sec-pisot-salem">2.5절</a>, <a class="ref" href="#sec-why">2.7절</a>).</p>
+<p>황금비처럼 정수 계수 다항방정식(계수가 모두 $0$은 아닌 다항식 $=0$)의 해가 되는 수를 <b>대수적인 수</b>라 한다. 방정식을 세워 수를 다루는 수학을 대수라 부르는데, 거기서 나온 말이다. 예를 들어 $\sqrt2$는 $x^2-2=0$의 해이고 $\frac13$은 $3x-1=0$의 해이므로 둘 다 대수적인 수이다. 반대로 원주율 $\pi=3.14\ldots$나 자연로그의 밑 $e=2.718\ldots$는 어떤 정수 계수 다항방정식의 해도 될 수 없다($e$는 Hermite<a class="cite ref" href="#bib-hermite1873">[15]</a>가, $\pi$는 Lindemann<a class="cite ref" href="#bib-lindemann1882">[16]</a>이 증명했다). 이런 수를 <b>초월수</b>라 한다(<a class="ref" href="#sec-rational">2.6절</a>에서 다시 쓴다). 즉, 모든 실수는 대수적인 수와 초월수(대수적이지 않은 수)로 분류된다.</p>
+<p>대수적인 수 가운데 최고차항(가장 큰 지수의 항)의 계수가 $1$이고 나머지 계수도 모두 정수인 방정식의 해가 되는 수를 <b>대수적 정수</b>라 한다. 임의의 정수 $b$는 $x-b=0$의 해이고 $\sqrt2$는 $x^2-2=0$이 그런 꼴이므로 둘 다 대수적 정수이다. 반면 $\frac13$은 $3x-1=0$의 해이지만 최고차항 계수를 $1$로 맞추면 $x-\frac13=0$이 되어 계수가 정수가 아니다. 더 높은 차수의 방정식을 써 봐도 마찬가지여서 $\frac13$은 대수적인 수이지만 대수적 정수는 아니다. 만약 $\frac13$이 최고차항 계수가 $1$인 정수 계수 $n$차 방정식 $\bigl(\frac13\bigr)^n+c_{n-1}\bigl(\frac13\bigr)^{n-1}+\cdots+c_1\bigl(\frac13\bigr)+c_0=0$의 해라면, 양변에 $3^{n-1}$을 곱했을 때 $\frac13+c_{n-1}+3c_{n-2}+\cdots+3^{n-1}c_0=0$이 된다. 첫째 항을 제외한 나머지가 모두 정수이므로 $\frac13$이 정수여야 하는 모순이 생긴다(같은 이유로 최고차항 계수가 $1$인 정수 계수 방정식의 유리수 해는 정수뿐이다).</p>
+<p>같은 수를 해로 갖는 방정식은 여러 개 있다. 예를 들어 $1$은 $x-1=0$의 근이면서 $x^2-3x+2=0$의 근이기도 하다. 이 글에서는 주어진 값을 근으로 가지는 유리수 계수 다항식 가운데, 최고차항의 계수가 $1$이고 차수가 가장 낮은 것을 <b>최소다항식</b>이라 부른다. 임의의 대수적인 수에 대해 최소다항식은 반드시 유일하다. 한편 정의상 대수적 정수는 최소다항식이 아니더라도 최고차항의 계수가 $1$인 어떤 정수 계수 방정식의 해이기만 하면 된다. 그런데 가우스 보조정리라는 알려진 정리(증명은 생략한다)에 따라, 이는 곧 “최소다항식이 최고차항의 계수가 $1$인 정수 계수 다항식이다”라는 조건과 완전히 동치이다. 대수적인 수 $\beta$에 대해, $\beta$의 <b>차수</b>는 $\beta$의 최소다항식의 차수를 뜻하며, 그 방정식의 다른 근들을 $\beta$의 켤레라 부른다. 예를 들어 임의의 정수 $b$는 최소다항식이 $x-b$이므로 차수가 $1$이고 켤레가 없다. $\sqrt2$는 최소다항식이 $x^2-2$이므로 차수가 $2$이고 켤레가 $-\sqrt2$이다.</p>
+<p>실수 범위에서 방정식의 해가 없을 수도 있다. 예를 들어 $x^2+1=0$에는 실수 해가 없다. 이 글의 주인공 방정식도 그런 해를 가지므로 필요한 만큼만 소개한다. $i^2=-1$을 만족하는 실수는 존재하지 않는다. 실수 중에는 존재하지 않는 이 수 $i$를 있다고 도입하면, 모든 유리수 계수(더 나아가 복소수 계수) 다항방정식이 같은 해를 겹쳐 세어 차수만큼의 해를 반드시 갖게 된다(대수학의 기본정리라는 이름으로 알려진 정리이며 증명은 생략한다). 이 수 $i$를 <b>허수단위</b>라 부르고, 실수 $a,b$에 대해 $a+bi$ 꼴로 쓴 수를 <b>복소수</b>(그중 $b\ne0$인 수를 허수)라 부른다. 복소수는 실수 두 개 $a$, $b$로 정해지고 더할 때도 성분끼리 더하므로 $\bigl((a+bi)+(c+di)=(a+c)+(b+d)i\bigr)$ 좌표를 2차원 좌표평면에 나타내듯 복소수도 좌표평면에 표현할 수 있다. 이때 $(a,b)$를 그리는 좌표평면을 <b>복소평면</b>이라 부르며, 가로축은 실수축으로 $a$(실수 부분, Real에서 따온 $\mathrm{Re}(z)$로 표현한다), 세로축은 허수축으로 $b$(허수 부분, Imaginary에서 따온 $\mathrm{Im}(z)$로 표현한다)가 대응된다. 복소수 $z=a+bi$에 대해 $a-bi$를 그 <b>켤레복소수</b>라 하고 $\bar z$로 쓴다. 앞에서 말한 대수적인 수의 “켤레”와는 다른 개념이지만 깊은 관련이 있다. 계수가 모두 실수인 방정식에서 $z=a+bi$가 해이면 $\bar z=a-bi$도 해이므로 복소수 해는 짝으로 나온다(이유는 아래를 펼친다). 특히 실수가 아닌 대수적인 수 $z$의 최소다항식은 유리수(따라서 실수) 계수이므로, 그 켤레복소수 $\bar z$는 반드시 $z$의 최소다항식의 근, 곧 대수적 켤레 가운데 하나가 된다.</p>
+<details><summary>증명 보기: 실수 계수 방정식에서 켤레복소수도 해인 이유 (건너뛰어도 된다)</summary>
+<p>두 복소수 $z=a+bi$, $w=c+di$에 대해 켤레복소수는 덧셈과 곱셈을 그대로 보존한다.</p>
+<ul>
+<li>$\overline{z+w}=(a+c)-(b+d)i=(a-bi)+(c-di)=\bar z+\bar w$.</li>
+<li>$\overline{zw}=(ac-bd)-(ad+bc)i=(a-bi)(c-di)=\bar z\,\bar w$.</li>
+</ul>
+<p>또한 실수 $c$는 허수 부분이 $0$이므로 $\bar c=c$이다. 이제 계수 $c_0,c_1,\ldots,c_n$이 모두 실수인 다항식 $f(x)=c_n x^n+\cdots+c_1 x+c_0$에 대해 $f(z)=0$이라 하자. 위 성질을 거듭 적용하면</p>
+\[f(\bar z)=c_n\bar z^n+\cdots+c_1\bar z+c_0=\overline{c_n z^n+\cdots+c_1 z+c_0}=\overline{f(z)}=\bar 0=0\]
+<p>이므로 $\bar z$도 $f(x)=0$의 해이다.</p>
+</details>
+<p>실수 범위에서 수의 <b>크기</b>는 $|b|$와 같이 절댓값으로 표현되었으며, 수직선 위에서 해당 점이 원점으로부터 떨어진 거리를 뜻했다. 예를 들어 $-0.618\ldots$의 크기는 $|-0.618\ldots|=0.618\ldots$이다. 복소수는 수직선 위에 표현할 수 없지만, 수직선에 허수축을 추가한 복소평면에서는 점 $(a,b)$로 찍을 수 있다. 따라서 복소수 $z=a+bi$의 크기도 자연스럽게 $(a,b)$가 원점으로부터 떨어진 거리인 $|z|=\sqrt{a^2+b^2}$으로 정의된다.</p>
+<p>특히 크기가 $1$인 복소수는 특별한 성질을 지닌다. $|a+bi|=\sqrt{a^2+b^2}=1$이면 $a^2+b^2=1$이므로, 이 조건을 만족하는 $(a,b)$는 복소평면 위에서 원점을 중심으로 반지름이 $1$인 원(<b>단위원</b>) 위에 놓인다. 예를 들어 $x^2-x+1=0$의 해 $\frac{1\pm\sqrt3\,i}{2}$는 크기가 $\sqrt{(\frac12)^2+(\frac{\sqrt3}{2})^2}=1$이므로 단위원 위에 표현된다(<a class="ref" href="#fig-quarter">그림 4</a>). 크기가 $1$인 복소수는 서로 곱하더라도 크기가 $1$로 유지되어 단위원에서 절대 벗어나지 않는다. <a class="ref" href="#sec-pisot-salem">2.5절</a>에서 이 사실이 쓰인다. 이유는 아래를 펼친다.</p>
+<figure class="track-lay" id="fig-quarter" data-label="그림 4"><div class="fig-body" id="fig-quarter-app"></div><figcaption>그림 4. 크기가 $0.5$, $1$, $2$인 복소수. 크기가 $1$인 점은 모두 점선 원(단위원) 위에 있다.</figcaption></figure>
+<details><summary>증명 보기: $|zw|=|z|\,|w|$ (건너뛰어도 된다)</summary>
+<p>두 복소수 $z=a+bi$, $w=c+di$의 곱은 $(ac-bd)+(ad+bc)i$이다. 크기의 제곱은</p>
+\[(ac-bd)^2+(ad+bc)^2=a^2c^2+b^2d^2+a^2d^2+b^2c^2=(a^2+b^2)(c^2+d^2)\]
+<p>이다(전개하면 $-2abcd$와 $+2abcd$가 서로 지워진다). 곧 $|zw|=|z|\,|w|$이다. 그러므로 $|z|=1$이면 $|z^2|=|z|\,|z|=1$이고, 같은 식으로 $|z^3|=|z^2|\,|z|=1$, $|z^4|=1,\ldots$이다.</p>
+</details>
+<p>같은 공식 $|zw|=|z|\,|w|$에 따라, $0$이 아닌 복소수에 단위원 안($|w|&lt;1$)의 복소수를 곱하면 크기가 줄어들고, 단위원 밖($|w|&gt;1$)의 복소수를 곱하면 크기가 커지며, 단위원 위($|w|=1$)의 복소수를 곱하면 크기가 변하지 않는다.</p>
+<p>다음 예는 이 글의 주인공이다. $x^4-x^3-x^2-x+1=0$은 앞서 말한 대수학의 기본정리에 따라 네 개의 복소수 해를 갖는다. 실수 해 $\frac{1+\sqrt{13}+2\sqrt{(\sqrt{13}-1)/2}}{4}=1.722\ldots$와 $\frac{1+\sqrt{13}-2\sqrt{(\sqrt{13}-1)/2}}{4}=0.580\ldots$, 그리고 크기가 $1$인 복소수 두 개 $\frac{1-\sqrt{13}}{4}\pm\frac i2\sqrt{\frac{1+\sqrt{13}}{2}}=-0.6513\ldots\pm0.7587\ldots i$이다(풀이는 아래를 펼친다). 이 방정식의 가장 큰 실근 $1.722\ldots$가 최소다항식이 $x^4-x^3-x^2-x+1$인 수, 곧 차수가 $4$인 수이다. 이 방정식은 더 낮은 차수의 정수 계수 식의 곱으로 나뉘지 않아서 $1.722\ldots$의 차수는 $4$이다(이유는 아래를 펼친다).</p>
+<details><summary>증명 보기: 손으로 풀기 (건너뛰어도 된다)</summary>
+<p>이 방정식은 계수가 좌우 대칭($1,-1,-1,-1,1$)이다. $x=0$은 해가 아니므로 양변을 $x^2$로 나누면 $x^2+\frac1{x^2}-\bigl(x+\frac1x\bigr)-1=0$이다. $t=x+\frac1x$로 두면 $x^2+\frac1{x^2}=t^2-2$이므로 $t^2-t-3=0$, 곧 $t=\frac{1\pm\sqrt{13}}{2}$이다. $x+\frac1x=t$는 $x^2-tx+1=0$이므로 $x=\frac{t\pm\sqrt{t^2-4}}{2}$이다. $t=\frac{1+\sqrt{13}}{2}$이면 $t^2-4=\frac{\sqrt{13}-1}{2}>0$이라 실수 해 두 개가 나오고, $t=\frac{1-\sqrt{13}}{2}$이면 $t^2-4=-\frac{1+\sqrt{13}}{2}<0$이라 복소수 해 두 개가 나온다. 이 두 해는 $x^2-tx+1=0$의 해이므로 곱이 $1$이고 서로 켤레복소수이다. 그래서 크기가 $1$이다.</p>
+</details>
+<details><summary>증명 보기: 네 해가 서로 다르다 (건너뛰어도 된다)</summary>
+<p>네 해는 $\beta=1.722\ldots$, 그 역수 $\frac1\beta=0.580\ldots$, 크기가 $1$인 복소수 $\gamma$와 그 켤레복소수 $\bar\gamma$이다. $\beta$는 $1$보다 크고 $\frac1\beta$는 $1$보다 작으므로 서로 다르다. $\gamma$는 실수가 아니므로 실수인 $\beta$, $\frac1\beta$와 다르고, $\bar\gamma$도 같은 이유로 둘과 다르다. 또 $\gamma$가 실수가 아니므로 $\gamma\ne\bar\gamma$이다. 그러므로 네 해는 모두 다르고 같은 해를 겹쳐 세는 일은 없다.</p>
+</details>
+<details><summary>증명 보기 (줄거리): 차수가 4인 이유 (건너뛰어도 된다)</summary>
+<p>$P(x)=x^4-x^3-x^2-x+1$이라 하고, $1.722\ldots$의 최소다항식 $m$이 $P$와 다르다고 하자. $P$를 $m$으로 나눈 나머지는 $1.722\ldots$를 해로 갖지만 $m$보다 차수가 낮으므로 $0$이다. 곧 $P=m\,Q$이고 $m$, $Q$의 차수는 $1$ 이상 $3$ 이하이다. 앞서 말한 가우스 보조정리에 따라 $m$과 $Q$를 계수가 정수이고 최고차항의 계수가 $1$인 식으로 잡을 수 있다. 둘 가운데 하나가 일차식이거나 둘 다 이차식이다.</p>
+<p>(1) 일차식 $x-r$($r$은 정수)이 인수이면 $P(r)=0$이다. 상수항이 $1$이라 $r$은 $1$ 아니면 $-1$이다. 그런데 $P(1)=-1$, $P(-1)=3$이므로 해가 아니다.</p>
+<p>(2) $P=(x^2+px+q)(x^2+rx+s)$($p,q,r,s$는 정수)라 하자. 우변을 전개해 계수를 비교하면 $qs=1$, $p+r=-1$, $q+s+pr=-1$, $ps+qr=-1$이다. $qs=1$이므로 $q=s=1$ 또는 $q=s=-1$이다. $q=s=1$이면 $p+r=-1$, $pr=-3$이다. 이런 정수 $p,r$은 $t^2+t-3=0$의 두 해인데 이 방정식의 해는 정수가 아니다(판별식 $13$이 제곱수가 아니다). $q=s=-1$이면 $ps+qr=-p-r=-1$에서 $p+r=1$이어서 $p+r=-1$과 모순이다.</p>
+<p>어느 경우에도 나뉘지 않으므로 $m=P$이고 차수는 $4$이다.</p>
+</details>
+</div>
+<div class="track-expert">
+<div class="thm def" id="def-minpoly" data-label="정의 4">
+<p><b>정의 4.</b> 대수적인 수 $\beta$(0이 아닌 유리수 계수 다항식의 근인 수)에 대해, $\beta$를 근으로 갖는 유리수 계수 다항식 가운데 최고차항 계수가 $1$이고 차수가 가장 작은 것을 <span class="sym" data-sym="mbeta">$m_\beta$</span>(최소다항식), 그 차수 <span class="sym" data-sym="d">$d=\deg m_\beta$</span>를 $\beta$의 차수라 한다.</p>
+\[
+m_\beta(x)=(x-\beta_1)(x-\beta_2)\cdots(x-\beta_d),\qquad \beta_1=\beta .
+\]
+<p><span class="sym" data-sym="betai">$\beta_1,\ldots,\beta_d$</span>는 $m_\beta$의 근이고 $\beta_2,\ldots,\beta_d$를 켤레라 한다. <span class="sym" data-sym="Zx">$m_\beta\in\mathbb{Z}[x]$</span>($\mathbb{Z}[x]$는 정수 계수 다항식의 집합)이면 $\beta$는 대수적 정수이다. 대수학의 기본정리(Mathlib: <code>Complex.isAlgClosed</code>)는 이 글에서 증명하지 않는 기본 사실로 쓴다. 이에 따라 $m_\beta$는 $\mathbb{C}$에서 일차식의 곱으로 나뉜다. $m_\beta$는 $\mathbb{Q}$ 위에서 기약이고 도함수 $m_\beta'\ne0$의 차수가 더 낮으므로 $\gcd(m_\beta,m_\beta')=1$이며, 따라서 근은 모두 단순하다.</p>
+</div>
+<p>복소수 $z=a+bi$: <span class="sym" data-sym="abs">$|z|=\sqrt{a^2+b^2}$</span>(크기), <span class="sym" data-sym="bar">$\bar z=a-bi$</span>(켤레복소수, 대수적 켤레와 다른 개념). $f\in\mathbb{R}[x]$이면 $f(z)=0\Rightarrow f(\bar z)=0$. $z\ne0$이면 $|z|=1\iff\bar z=1/z$.</p>
+</div>
+</section>
+
+<section id="sec-pisot-salem" data-label="§2.5">
+<h3>2.5 피조 수와 살렘 수</h3>
+<div class="track-lay">
+<p>이 글의 질문은 “정수가 아닌 밑에서도 유리수가 순환하는가”이다. 이 질문의 답은 밑의 켤레들이 얼마나 큰지에 따라 갈린다(<a class="ref" href="#sec-why">2.7절</a>). 그래서 켤레의 크기(복소평면에서 원점까지의 거리)로 대수적 정수를 구분한다. $1$보다 큰 대수적 정수 $\beta$에 대해</p>
+<ul>
+<li>켤레의 크기가 모두 $1$보다 작으면 <b>피조 수</b>,</li>
+<li>켤레의 크기가 모두 $1$ 이하이고, 크기가 정확히 $1$인 켤레가 적어도 하나 존재하면 <b>살렘 수</b></li>
+</ul>
+<p>라 한다. 정의상 피조 수이면서 동시에 살렘 수인 수는 존재할 수 없으며, $1$ 이하의 정수는 피조 수도 살렘 수도 될 수 없다. 켤레가 존재하지 않는 정수 $b\ge2$는 피조 수로 본다. 황금비 $\varphi$는 켤레가 $\varphi'=-0.618\ldots$만 존재하고 $|\varphi'|=0.618\ldots&lt;1$이므로 피조 수이다. <a class="ref" href="#sec-conjugates">2.4절</a>의 마지막 예였던 $1.722\ldots$는 켤레들의 크기가 $0.580\ldots,\,1,\,1$이므로 살렘 수이다. 켤레의 위치를 <a class="ref" href="#fig-conjugates">그림 5</a>에 그렸다. 점선 원은 크기가 $1$인 점의 자리이다.</p>
+<figure class="track-lay" id="fig-conjugates" data-label="그림 5">
+  <div class="fig-body" id="fig-conjugates-app"></div>
+  <figcaption>그림 5. 켤레의 위치로 구분한다. 빨간 점은 $\beta$, 파란 점은 켤레, 점선은 단위원이다. 아래 막대를 움직이면 켤레의 $n$제곱(속이 빈 파란 점)이 어디로 가는지 보인다.</figcaption>
+</figure>
+<p><b>이 구분이 왜 중요한가.</b> 대수적 정수 $\beta$와 그 켤레들을 $\beta_1=\beta,\ \beta_2,\ldots,\beta_d$라 쓰자. 모든 자연수 $n$에 대해 각 근의 $n$제곱을 모두 더한 값 $S_n=\beta_1^n+\beta_2^n+\cdots+\beta_d^n$은 언제나 정수이다. 이는 다항식의 근과 계수의 관계에서 나오는 알려진 성질(뉴턴 항등식)이며, 일반 차수의 형식 증명은 부록 B의 Lean 파일(<code>Salem/Pisot.lean</code>)에 있다. 왜 정수가 되는지는 황금비($x^2=x+1$)로 바로 볼 수 있다. 두 근 $\varphi,\varphi'$에 대해 $S_0=\varphi^0+\varphi'^0=2$와 $S_1=\varphi+\varphi'=1$이 모두 정수이고, 두 근 모두 $x^n=x^{n-1}+x^{n-2}$을 만족하므로 두 식을 더하면 $S_n=S_{n-1}+S_{n-2}$이다. 정수끼리만 계속 더하므로 모든 $S_n$은 반드시 정수이다(예: $S_2=3$, $S_{10}=123$, $S_{20}=15127$).</p>
+<p>이제 $\beta^n$과 가장 가까운 정수 $m$ 사이의 거리 $|\beta^n-m|$을 따져 보자. 복소평면에서 두 복소수 $u,v$를 화살표로 이어 붙이면 $u+v$와 함께 삼각형을 이루는데, 삼각형에서 한 변의 길이는 나머지 두 변의 길이의 합보다 클 수 없으므로 $|u+v|\le|u|+|v|$가 성립한다(<b>삼각부등식</b>). $S_n$이 정수이고 $m$은 $\beta^n$에 가장 가까운 정수이므로, 삼각부등식을 반복 적용하면</p>
+\[|\beta^n-m|\le|\beta^n-S_n|=|\beta_2^n+\cdots+\beta_d^n|\le|\beta_2|^n+\cdots+|\beta_d|^n\]
+<p>을 얻는다. 이 부등식 자체는 피조 수와 살렘 수 모두에 성립하지만, 오른쪽 항의 크기에서 차이가 갈린다. 피조 수는 모든 켤레가 $|\beta_i|&lt;1$이므로 $n$이 커질수록 오른쪽이 $0$으로 수렴해 $\beta^n$이 정수에 한없이 가까워진다(실제로 $\varphi^{10}=\frac{123+55\sqrt5}{2}=122.991\ldots$, $\varphi^{20}=\frac{15127+6765\sqrt5}{2}=15126.99993\ldots$). 반면 살렘 수는 크기가 $1$인 켤레가 적어도 하나 있어서, 그 켤레가 오른쪽 합에 언제나 $1$씩을 더하므로 이 상한이 $0$으로 줄어들지 않는다. <a class="ref" href="#fig-powers">그림 6</a>에 그린 살렘 수 예에서는 계산한 범위에서 거리가 오르내린다. 피조 수의 켤레는 크기가 $1$보다 작아서 곱할수록 줄어들고, 그래서 계산 중에 켤레 쪽에서 보이는 값(남은 부분의 켤레 쪽 값, 2.7절에서 정의한다)이 고정된 범위 안에 갇힌다. 그 범위 안에 들어갈 수 있는 값은 유한 개뿐이라 같은 값이 다시 나오고 전개가 순환한다. 살렘 수에서는 크기 $1$인 켤레가 있어 이 추정으로는 고정된 범위를 얻을 수 없다. 이 이야기를 <a class="ref" href="#sec-why">2.7절</a>에서 단계별로 본다.</p>
+<figure class="track-lay" id="fig-powers" data-label="그림 6">
+  <div class="fig-body" id="fig-powers-app"></div>
+  <figcaption>그림 6. $\beta^n$과 가장 가까운 정수 사이의 거리 ($n=1,\dots,40$). 피조 수만 $0$으로 간다.</figcaption>
+</figure>
+<p><b>살렘 수의 차수는 $4$ 이상의 짝수일 수밖에 없다.</b> 그래서 차수가 $1$, $2$, $3$인 살렘 수는 있을 수 없고, 가장 작은 차수가 $4$이며 이 글이 다루는 경우이다. 까닭을 한마디로 하면, 살렘 수의 최소다항식은 어떤 해 $\alpha$를 가지면 그 역수 $\frac1\alpha$도 반드시 해로 갖기 때문이다(왜 살렘 수의 최소다항식이 역수도 반드시 근으로 가지는지는 아래 “증명 보기”에서 증명한다). 해가 $\alpha$와 $\frac1\alpha$의 짝으로 묶이니 해의 개수(차수)는 짝수이다. 예를 들어 $x^4-x^3-x^2-x+1=0$의 해는 $1.722\ldots$과 그 역수 $0.580\ldots$, 그리고 크기가 $1$인 복소수 둘(서로 역수)이다(<a class="ref" href="#fig-pairs">그림 7</a>).</p>
+<figure class="track-lay" id="fig-pairs" data-label="그림 7">
+  <div class="fig-body" id="fig-pairs-app"></div>
+  <figcaption>그림 7. $x^4-x^3-x^2-x+1$의 네 근. 근은 $\alpha\leftrightarrow1/\alpha$로 짝지어진다.</figcaption>
+</figure>
+<details><summary>증명 보기 (건너뛰어도 된다)</summary>
+<p>살렘 수 $\beta$의 최소다항식을 $m$, 차수를 $d$라 하고 크기가 $1$인 켤레 $z$를 하나 잡는다.</p>
+<ol>
+<li>$m$의 계수는 정수이므로 $z$의 켤레복소수 $\bar z$도 $m$의 해이다. 크기가 $1$이면 $z\bar z=|z|^2=1$이므로 $\bar z=\frac1z$이다. 곧 $\frac1z$도 $m$의 해이다.</li>
+<li>$m$의 계수를 거꾸로 읽은 다항식 $m^*(x)=x^d\,m(\tfrac1x)$의 해는 $m$의 해들의 역수이다. $z$의 역수 $\frac1z$는 $m^*$의 해이고 1단계에서 $m$의 해이기도 하므로, $m$과 $m^*$는 공통 해를 가진다.</li>
+<li>최소다항식 $m$은 더 낮은 차수의 유리수 계수 다항식의 곱으로 쪼개지지 않는다. $\beta>1$이 $m$의 근이어서 $x$가 $m$의 인수일 수 없으므로 $0$은 근이 아니다. 같은 차수의 유리수 계수 다항식 $m^*$가 $m$과 근을 하나라도 공유하면 $m$이 $m^*$를 나누므로 두 다항식의 근은 모두 같다. 곧 $\alpha$가 $m$의 해이면 $\frac1\alpha$도 $m$의 해이다.</li>
+<li>해가 $\alpha$와 $\frac1\alpha$의 짝으로 묶인다. 짝이 자기 자신($\alpha=\frac1\alpha$)이 되는 경우는 $\alpha=1$ 또는 $\alpha=-1$뿐인데, 차수가 $2$ 이상인 최소다항식은 $1$도 $-1$도 해로 가질 수 없다(가졌다면 $x-1$ 또는 $x+1$로 쪼개진다). 따라서 해가 둘씩 짝을 이루어 $d$는 짝수이다. 또한 각 짝의 곱이 $\alpha\cdot\frac1\alpha=1$이므로 모든 근의 곱(상수항)은 $+1$이다. 그러면 계수를 거꾸로 읽은 $m^*(x)$도 최고차항 계수가 $+1$이 되어 $m^*(x)=m(x)$, 곧 모든 살렘 수의 최소다항식은 계수가 좌우 대칭(회문형)이다.</li>
+<li>$d=2$이면 해는 $\beta$와 $\frac1\beta$ 둘뿐이다. $\frac1\beta$는 $0$과 $1$ 사이의 수이므로 크기가 $1$인 켤레가 없어서 살렘 수가 아니다. $d=1$이면 켤레가 없다. $d=3$은 홀수이다. 그러므로 $d\ge4$이다.</li>
+</ol>
+</details>
+<p><a class="ref" href="#fig-pairs">그림 7</a>은 $x^4-x^3-x^2-x+1$의 네 근이 짝으로 놓인 모습이다. 이 다항식의 계수를 순서대로 보면 $1,-1,-1,-1,1$인데 거꾸로 읽어도 같다. 이는 우연이 아니라 위의 증명 4단계에서 보였듯 모든 살렘 수의 최소다항식이 갖는 회문형 성질이다.</p>
+</div>
+<div class="track-expert">
+<div class="thm def" id="def-pisot-salem" data-label="정의 5">
+<p><b>정의 5.</b> $\beta>1$이 대수적 정수이고 $\beta_2,\ldots,\beta_d$가 켤레일 때</p>
+<ul>
+<li>피조 수: $|\beta_i|&lt;1\ (2\le i\le d)$,</li>
+<li>살렘 수: $|\beta_i|\le1\ (2\le i\le d)$이고 $|\beta_i|=1$인 $i$가 존재.</li>
+</ul>
+<p>$d=1$인 $\beta\in\mathbb{Z}_{\ge2}$는 피조 수로 본다.</p>
+</div>
+<p>$\sum_{i=1}^{d}\beta_i^{\,n}\in\mathbb{Z}$ ($n\ge0$). 피조 수에서는 $\sum_{i\ge2}\beta_i^{\,n}\to0$이므로 $\|\beta^n\|\to0$($\|\cdot\|$는 가장 가까운 정수까지의 거리).</p>
+</div>
+<div class="track-expert">
+<div class="thm" id="prop-even" data-label="명제 6">
+<p><b>명제 6.</b> <i>살렘 수의 차수는 $4$ 이상의 짝수이다. 특히 차수 $1,2,3$인 살렘 수는 없다.</i></p>
+</div>
+<div class="proof">
+<p><b>증명.</b> <span class="sym" data-sym="z">$|\beta_i|=1$인 $z=\beta_i$</span>를 잡는다. $m_\beta\in\mathbb{R}[x]$이므로 $\bar z$도 근이고, $\bar z=1/z$이다. $x^dm_\beta(1/x)$의 근은 $m_\beta$의 근의 역수이고 이 다항식과 $m_\beta$가 공통 근 $1/z$를 가지므로, $m_\beta$의 기약성에서 근 집합이 같다. $\alpha=1/\alpha\iff\alpha=\pm1$인데 $\deg m_\beta\ge2$이면 $\pm1$은 근이 아니므로 근은 $\{\alpha,1/\alpha\}$로 짝지어지고 $d$는 짝수이다. $d=2$이면 근이 $\{\beta,1/\beta\}$뿐이어서 크기 $1$인 켤레가 없고, $d=1$이면 켤레가 없으며, $d=3$은 홀수이므로 $d\ge4$이다. <span class="qed">∎</span></p>
+</div>
+</div>
+</section>
+
+<section id="sec-rational">
+<h3>2.6 실수 진법에서 유리수는 순환하는가</h3>
+<div class="track-lay">
+<p><a class="ref" href="#sec-integer">2.2절</a>에서 밑이 정수일 때 답이 “그렇다”임을 보았다. 이제 밑이 $1$보다 큰 실수 $\beta$일 때를 묻는다. “모든 유리수의 $\beta$-전개가 결국 순환하는가?” 답은 $\beta$가 어떤 수인가에 따라 세 가지로 갈린다.</p>
+<ul>
+<li><b>$\beta$가 피조 수이면</b> 모든 유리수가 결국 순환한다. Bertrand(1977)와 Schmidt(1980)가 이를 증명했다<a class="cite ref" href="#bib-bertrand1977">[11]</a><a class="cite ref" href="#bib-schmidt1980">[9]</a>. 정수 밑의 결과를 포함한다.</li>
+<li><b>$\beta$가 피조 수도 살렘 수도 아니면</b> 결국 순환하지 않는 유리수가 반드시 있다. Schmidt(1980)가 이를 증명했다<a class="cite ref" href="#bib-schmidt1980">[9]</a>. 이런 밑은 이 글에서 더 다루지 않는다.</li>
+<li><b>$\beta$가 살렘 수이면</b> 아직 아무도 모른다. 살렘 수에서도 모든 유리수가 순환할 것이라는 추측(Schmidt의 추측, 1980)이 있으나, 어떤 살렘 수에 대해서도 아직 증명도 반증도 되지 않았다<a class="cite ref" href="#bib-baker2017">[1]</a>.</li>
+</ul>
+<p>그러므로 답이 알려지지 않은 영역은 살렘 수 진법뿐이다. 이 글이 계산으로 살펴보는 곳이 여기이다.</p>
+<p><b>초월수를 밑으로 하는 경우는 직접 증명할 수 있다.</b> 대수적이지 않은 수인 ‘초월수’(<a class="ref" href="#sec-conjugates">2.4절</a>, 예: $e$<a class="cite ref" href="#bib-hermite1873">[15]</a>, $\pi$<a class="cite ref" href="#bib-lindemann1882">[16]</a>, $2^{\sqrt2}$<a class="cite ref" href="#bib-gelfond1934">[17]</a><a class="cite ref" href="#bib-schneider1935">[18]</a>)는 정의상 피조 수도 살렘 수도 아니므로 위의 둘째 경우에 해당한다. 이런 초월수를 밑으로 하면, 순환하지 않는 유리수가 반드시 있음(더 나아가 $0$이 아닌 유리수는 어느 것도 결국 순환하지 않음)을 간단하게 직접 증명할 수 있다. 한 줄로 이유를 말하면, 순환한다고 하면 그 되풀이 구조에서 밑이 $0$이 아닌 분수 계수 다항방정식의 해라는 식이 나오는데(분모를 곱하면 정수 계수가 된다) 초월수는 그런 방정식의 해가 될 수 없기 때문이다. 식으로 확인하려면 아래를 펼친다.</p>
+<details><summary>증명 보기 (건너뛰어도 된다)</summary>
+<p>어떤 정수 계수 다항식의 해도 아닌 수(초월수, 예: $\pi$)를 밑으로 하면, $0$이 아닌 유리수는 어느 것도 결국 순환하지 않는다. 이유는 이렇다. $0$이 아닌 유리수 $x$를 $\beta$로 전개하는 과정에서 $i$단계 뒤와 $j$단계 뒤($i&lt;j$)의 남은 부분이 같다고 하자. 지금까지 떼어 낸 숫자를 $d_1,d_2,\ldots$라 하면 $\beta^j x=\sum_{k\le j}d_k\beta^{j-k}+(j\text{단계 뒤 남은 부분})$이고 $\beta^i x$에 대해서도 같은 식이 선다. 두 식을 빼면 남은 부분이 같으므로</p>
+\[
+x\,(\beta^{j}-\beta^{i})=\sum_{k\le j}d_k\beta^{j-k}-\sum_{k\le i}d_k\beta^{i-k}
+\]
+<p>이다. 오른쪽은 정수 계수이고 차수가 $j-1$ 이하인 $\beta$의 다항식이다. 왼쪽을 오른쪽으로 옮기면 $\beta$는 $x(t^{j}-t^{i})-(\text{오른쪽 다항식})=0$의 해이다. 이 다항식은 최고차항($t^j$)의 계수가 $x\neq0$이어서 $0$이 아닌 다항식이고 계수는 모두 유리수이다(양변에 분모의 공배수를 곱하면 정수 계수가 된다). 곧 $\beta$는 대수적 수이다. 초월수는 그런 다항식의 해가 될 수 없으므로 모순이고, 따라서 초월수 밑에서는 $1/p$도 순환하지 않는다. 대수적 수인 밑의 경우는 아래의 두 증명이 다룬다.</p>
+</details>
+<p><b>피조 수이면 모든 유리수가 순환한다는 증명의 줄거리.</b> <a class="ref" href="#sec-why">2.7절</a>에서 황금비로 보이는 논리가 일반 피조 수에서도 그대로 통한다. 남은 부분을 정수 묶음으로 정확히 적고, 각 켤레를 넣어 만든 값이 크기가 고정된 범위 안에 머물며, 그 범위 안에 들어갈 수 있는 값이 유한 개라서 같은 값이 다시 나온다. 식을 갖춘 증명은 전공자용 글의 정리 9에 있다.</p>
+<p><b>거꾸로, 모든 유리수가 순환하려면 밑은 피조 수나 살렘 수여야 한다.</b> 증명의 방향은 이렇다. 먼저 밑 $\beta$가 대수적 정수여야 함을 보인다. 그 뒤 $\beta$가 피조 수도 살렘 수도 아니라면 크기가 $1$보다 큰 켤레가 있고, 그 켤레로 같은 계산을 하면 모순이 생긴다<a class="cite ref" href="#bib-charlier2022">[14]</a>. 단계별 줄거리는 아래를 펼친다.</p>
+<details><summary>증명 보기 (건너뛰어도 된다)</summary>
+<p>세 단계로 이루어진다<a class="cite ref" href="#bib-charlier2022">[14]</a>.</p>
+<ol>
+<li>먼저 $\beta$가 대수적 정수임을 보인다. $\frac12$의 전개가 순환한다고 하자. 반복되는 부분은 등비급수의 합 공식(예: $0.333\ldots=\frac39$)으로 닫힌 식이 된다. 이 식을 정리하면 $\beta$가 최고차항의 계수가 $1$이고 나머지 계수가 정수인 방정식의 해라는 것이 나온다. 위의 초월수 증명을 대수적 정수까지 넓힌 것이다.</li>
+<li>크기가 $1$보다 큰 켤레 $\gamma$가 있다고 가정한다. 순환하는 전개의 합은 $\beta$만 들어 있는 분수식이다. 유리수 $x$와 그 분수식의 등식에서 분모를 없애면 유리수 계수 다항식이 $\beta$에서 $0$이 된다는 등식을 얻는다. 따라서 최소다항식의 다른 근 $\gamma$를 대입해도 성립한다. $|\gamma|>1$이라 $\gamma$의 거듭제곱과 반복 꼬리의 분모 $1-\gamma^{-q}$($q$는 반복 길이)가 모두 $0$이 아니므로 $\gamma$에서도 분수식을 복원할 수 있다. 곧 유리수 $x$와 그 전개의 숫자 $d_k$에 대해 $x=\frac{d_1}{\beta}+\frac{d_2}{\beta^2}+\cdots=\frac{d_1}{\gamma}+\frac{d_2}{\gamma^2}+\cdots$이다.</li>
+<li>$x$를 $\frac1\beta$보다 아주 조금 큰 수로 고르면 전개가 $1,0,0,\ldots,0$으로 시작한다. 두 식에서 이 앞부분은 각각 $\frac1\beta$와 $\frac1\gamma$이고, 나머지는 구간을 좁힐수록 한없이 작아진다. 그래서 $\frac1\beta$와 $\frac1\gamma$의 차이가 한없이 작아져 $\gamma=\beta$여야 한다. 그러나 $\gamma$는 $\beta$와 다른 켤레이므로 모순이다. 따라서 크기가 $1$보다 큰 켤레는 없고, 이것이 피조 수 또는 살렘 수의 정의이다.</li>
+</ol>
+<p>식을 갖춘 증명은 전공자용 글의 정리 10에 있다.</p>
+</details>
+</div>
+<div class="track-expert">
+<ul>
+<li>$\beta$ 피조 수 $\Rightarrow$ $\mathrm{Per}(\beta)=\mathbb{Q}(\beta)\cap[0,1)\supseteq\mathbb{Q}\cap[0,1)$ (<a class="ref" href="#thm-pisot">정리 9</a>; Bertrand <a class="cite ref" href="#bib-bertrand1977">[11]</a>, Schmidt <a class="cite ref" href="#bib-schmidt1980">[9]</a>).</li>
+<li>$\mathbb{Q}\cap[0,1)\subseteq\mathrm{Per}(\beta)$ $\Rightarrow$ $\beta$는 피조 수 또는 살렘 수 (<a class="ref" href="#thm-schmidt">정리 10</a>; Schmidt <a class="cite ref" href="#bib-schmidt1980">[9]</a>, 짧은 증명 <a class="cite ref" href="#bib-charlier2022">[14]</a>).</li>
+<li>$\beta$ 살렘 수 $\Rightarrow$ $\mathbb{Q}\cap[0,1)\subseteq\mathrm{Per}(\beta)$ ? (Schmidt 추측; 어떤 살렘 수에서도 미증명 <a class="cite ref" href="#bib-baker2017">[1]</a>)</li>
+</ul>
+<div class="thm" id="prop-transc" data-label="명제 7">
+<p><b>명제 7.</b> <i>$\beta>1$이 초월수이면 $x\in\mathbb{Q}\cap(0,1)$의 $\beta$-전개는 결국 순환하지 않는다.</i></p>
+</div>
+<div class="proof">
+<p><b>증명.</b> $x_i=x_j$ ($i&lt;j$)라 하자. $x_k$와 $d_k$는 <a class="ref" href="#def-beta">정의 3</a>의 것이다. $\beta x_{k-1}=d_k+x_k$를 $k=1,\ldots,j$에 되풀이하면 $\beta^{j}x=\sum_{k=1}^{j}d_k\beta^{j-k}+x_j$이고 $i$에 대해서도 같다. $x_i=x_j$이므로</p>
+\[
+f(t)=x\,(t^{j}-t^{i})-\sum_{k=1}^{j}d_k t^{j-k}+\sum_{k=1}^{i}d_k t^{i-k}
+\]
+<p>이 $f(\beta)=0$을 만족한다. $f\in\mathbb{Q}[t]$이고 $t^j$의 계수가 $x\neq0$이다($\deg\sum_{k\le j}d_kt^{j-k}\le j-1$이고 $i&lt;j$). 곧 $f\ne0$이므로 $\beta$는 대수적이다. 모순이다. <span class="qed">∎</span></p>
+</div>
+<p>주. $e$<a class="cite ref" href="#bib-hermite1873">[15]</a>, $\pi$<a class="cite ref" href="#bib-lindemann1882">[16]</a>, $2^{\sqrt2}$<a class="cite ref" href="#bib-gelfond1934">[17]</a><a class="cite ref" href="#bib-schneider1935">[18]</a>는 초월수이므로 명제 7이 적용된다(초월성은 인용하고 다시 증명하지 않는다).</p>
+<div class="thm" id="lem-finite" data-label="보조정리 8">
+<p><b>보조정리 8.</b> <i>$\beta$가 대수적 정수이고 $\sigma_1,\ldots,\sigma_d$가 $\mathbb{Q}(\beta)$에서 $\mathbb{C}$로 가는 $d$개의 체 임베딩(단사 준동형, $\sigma_1$은 포함 사상, $\sigma_i(\beta)=\beta_i$)이면, 모든 $H>0$에 대해 $\{z\in\mathbb{Z}[\beta]:|\sigma_i(z)|\le H\ (1\le i\le d)\}$는 유한 집합이다.</i></p>
+</div>
+<div class="proof">
+<p><b>증명.</b> $z\in\mathbb{Z}[\beta]$는 대수적 정수이므로 $\chi_z(u)=\prod_{i=1}^{d}(u-\sigma_i(z))$의 계수는 대수적 정수이고, $\chi_z$는 $\mathbb{Q}$-벡터공간 $\mathbb{Q}(\beta)$에서 $x\mapsto zx$로 주어지는 $\mathbb{Q}$-선형사상의 특성다항식이므로 계수가 유리수이다. 따라서 $\chi_z\in\mathbb{Z}[u]$이다. $u^{d-k}$의 계수의 크기는 $\binom dk H^k$ 이하이므로 가능한 $\chi_z$는 유한 개이고, $z=\sigma_1(z)$는 $\chi_z$의 근이므로 가능한 $z$도 유한 개이다. <span class="qed">∎</span></p>
+</div>
+<div class="thm" id="thm-pisot" data-label="정리 9">
+<p><b>정리 9.</b> <i>$\beta$가 피조 수이면 $\mathrm{Per}(\beta)=\mathbb{Q}(\beta)\cap[0,1)$이다.</i></p>
+</div>
+<div class="proof">
+<p><b>증명.</b> ($\subset$) 전개가 $s$번째 자리 이후 길이 $l$로 반복되면 $x=\sum_{k=1}^{s}d_k\beta^{-k}+\Bigl(\sum_{k=s+1}^{s+l}d_k\beta^{-k}\Bigr)\big/(1-\beta^{-l})$이고 $d_k\in\mathbb{Z}$이므로 $x\in\mathbb{Q}(\beta)$.</p>
+<p>($\supset$) $x\in\mathbb{Q}(\beta)\cap[0,1)$이라 하고 $Qx\in\mathbb{Z}[\beta]$인 $Q\in\mathbb{N}$($Q\ge1$)을 잡는다. <a class="ref" href="#def-beta">정의 3</a>에서 $\beta x_{k-1}=d_k+x_k$이므로 $x_n=\beta^{n}x-\sum_{k=1}^{n}d_k\beta^{n-k}$이고 $Qx_n\in\mathbb{Z}[\beta]$이다. $D=\lceil\beta\rceil-1$이라 하자. $\sigma_1=\mathrm{id}$에서는 $0\le Qx_n&lt;Q$이다. $i\ge2$에서는 $|\beta_i|&lt;1$이므로</p>
+\[
+|\sigma_i(Qx_n)|\le|\beta_i|^{n}|\sigma_i(Qx)|+\frac{QD}{1-|\beta_i|},
+\]
+<p>곧 모든 $n$에서 $\sigma_i(Qx_n)$이 유계이다. 보조정리 8에서 $\{Qx_n\}_{n\ge0}$은 유한 집합이므로 $x_m=x_n$인 $m&lt;n$이 있고, $x_n$이 $x_{n-1}$만으로 정해지므로 전개는 결국 순환한다. <span class="qed">∎</span></p>
+</div>
+<div class="thm" id="thm-schmidt" data-label="정리 10">
+<p><b>정리 10 (Schmidt).</b> <i>$\beta>1$이고 $\mathbb{Q}\cap[0,1)\subseteq\mathrm{Per}(\beta)$이면 $\beta$는 피조 수 또는 살렘 수이다.</i></p>
+</div>
+<div class="proof">
+<p><b>증명.</b> (가) $\beta$는 대수적 정수이다. $\tfrac12\in\mathrm{Per}(\beta)$이므로 어떤 $s\ge0$, $l\ge1$에서</p>
+\[
+\tfrac12=\sum_{k=1}^{s}d_k\beta^{-k}+\frac{\sum_{k=s+1}^{s+l}d_k\beta^{-k}}{1-\beta^{-l}}.
+\]
+<p>양변에 $2\beta^{s}(\beta^{l}-1)$을 곱하면 $\beta^{s}(\beta^{l}-1)=2P(\beta)$이고 $P(u)=\sum_{k=1}^{s}d_ku^{s-k}(u^{l}-1)+\sum_{k=s+1}^{s+l}d_ku^{s+l-k}\in\mathbb{Z}[u]$의 차수는 $s+l-1$ 이하이다. 따라서 $\beta$는 최고차항 계수가 $1$인 정수 계수 다항식 $u^{s+l}-u^{s}-2P(u)$의 근이다.</p>
+<p>(나) $\beta$의 켤레 $\gamma\ne\beta$ 가운데 $|\gamma|>1$인 것이 있다고 가정하고 $\psi:\mathbb{Q}(\beta)\to\mathbb{Q}(\gamma)$를 $\psi(\beta)=\gamma$, $\psi|_{\mathbb{Q}}=\mathrm{id}$인 체 동형이라 한다. $x\in\mathbb{Q}\cap[0,1)$의 전개가 위와 같이 $(s,l)$로 순환하면 $x=A(\beta)$, $A(u)=\sum_{k\le s}d_ku^{-k}+\bigl(\sum_{k=s+1}^{s+l}d_ku^{-k}\bigr)/(1-u^{-l})$이고 $\psi(x)=x$이므로 $x=A(\gamma)=\sum_{k\ge1}d_k\gamma^{-k}$이다($|\gamma|>1$이라 등비급수가 수렴한다).</p>
+<p>(다) 충분히 큰 정수 $N\ge2$마다 $1/\beta+\beta^{-N}&lt;1$이 되게 하고, 구간 $[\frac1\beta,\frac1\beta+\beta^{-N})$ 안의 유리수 $x$를 잡는다(여기서 $N$은 이 증명 안의 지표이고, 자릿수 $d_k$는 $N$에 따라 달라지지만 $d_k\le D$이다). $\beta x\in[1,1+\beta^{1-N})\subset[1,2)$이므로 $d_1=1$이고 $x_1=\beta x-1&lt;\beta^{1-N}$이다. $1\le k\le N-1$에서 $\beta^{k}x_1&lt;\beta^{k+1-N}\le1$이므로 $d_2=\cdots=d_N=0$이다. 따라서 (나)의 두 식에서</p>
+\[
+\frac1\beta+\sum_{k>N}\frac{d_k}{\beta^{k}}=\frac1\gamma+\sum_{k>N}\frac{d_k}{\gamma^{k}},\qquad
+\Bigl|\frac1\gamma-\frac1\beta\Bigr|\le D\Bigl(\frac{\beta^{-N}}{\beta-1}+\frac{|\gamma|^{-N}}{|\gamma|-1}\Bigr),
+\]
+<p>($D=\lceil\beta\rceil-1$)이고 $N\to\infty$이면 오른쪽이 $0$이므로 $\gamma=\beta$이다. $\gamma\ne\beta$와 모순이므로 모든 켤레는 $|\gamma|\le1$이다. 모두 $&lt;1$이면 피조 수, 하나라도 $=1$이면 살렘 수이다. <span class="qed">∎</span></p>
+</div>
+</div>
+</section>
+
+<section id="sec-why">
+<h3>2.7 왜 살렘 수에서만 어려운가</h3>
+<div class="track-lay">
+<p><a class="ref" href="#sec-beta">2.3절</a> 끝에서 정수 나머지를 세는 방법으로는 일반적인 실수 밑에서 가능한 값의 유한한 목록을 얻을 수 없다고 했다. 피조 수에서는 켤레 쪽 값을 함께 써서 유한성을 보일 수 있지만, 살렘 수에는 이 추정을 그대로 적용할 수 없다. 비결은 남은 부분 하나만 보지 않고 <b>그림자 값</b>을 같이 보는 것이다. 황금비 $\varphi$로 $1/p$를 전개할 때 남은 부분은 $\frac{c_0+c_1\varphi}{p}$ 꼴이다. 처음 값 $x_0=1/p$에서는 $c_0=1$, $c_1=0$이다. 이 식의 $\varphi$ 자리에 켤레 $\varphi'$를 넣어 계산한 값이 켤레 쪽 값 $x'_k$이다. 예는 아래 표에 있다. 진짜 값 $x_k$는 $0$과 $1$ 사이에 있다. 두 값이 모두 고정된 범위 안에 있고, 가능한 점들이 서로 일정 거리 이상 떨어져 있다면 그 영역 안에 들어갈 수 있는 점의 개수가 유한해져서 같은 값이 다시 나온다. 피조 수인 황금비로 이것을 보자. 이 절에서는 황금비 $1.618\ldots$를 $\varphi$, 그 켤레 $-0.618\ldots$를 $\varphi'$라 쓴다(살렘 수의 밑 $\beta$와 헷갈리지 않게 하려는 것이다).</p>
+<p>$\varphi^2=\varphi+1$이므로 남은 부분은 항상 $x_k=\dfrac{c_0+c_1\varphi}{p}$($c_0,c_1$은 음수를 포함한 임의의 정수이며, $0$과 $1$만 나오는 자리 숫자 $d_k$와는 다르다) 꼴이다. $\varphi$를 곱하면 $(c_0+c_1\varphi)\varphi=c_1+(c_0+c_1)\varphi$이므로 꼴이 유지되고, 떼어 내는 숫자는 정수이므로 $c_0,c_1$은 계속 정수이다. 같은 계산을 $\varphi$ 대신 켤레 $\varphi'$로 하면 값 $x'_k=\dfrac{c_0+c_1\varphi'}{p}$가 나온다. 그래서 정수 쌍 $(c_0,c_1)$ 하나마다 평면의 점 $(x_k,x'_k)$ 하나가 생긴다. $p=7$일 때 몇 가지 정수 쌍의 예는 다음과 같다.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>정수 쌍 $(c_0,c_1)$</th><th>진짜 값 $x=\frac{c_0+c_1\varphi}{7}$</th><th>켤레 쪽 값 $x'=\frac{c_0+c_1\varphi'}{7}$</th></tr></thead>
+<tbody>
+<tr><td>$(1,0)$</td><td>$0.1429$</td><td>$0.1429$</td></tr>
+<tr><td>$(0,1)$</td><td>$0.2311$</td><td>$-0.0883$</td></tr>
+<tr><td>$(2,3)$</td><td>$0.9792$</td><td>$0.0208$</td></tr>
+<tr><td>$(-4,5)$</td><td>$0.5843$</td><td>$-1.0129$</td></tr>
+</tbody>
+</table></div>
+<p>서로 다른 정수 쌍 $(c_0,c_1)$이 우연히 같은 점 $(x,x')$에 겹치지 않고, 유한한 영역 안에 들어갈 수 있는 정수 쌍이 유한 개뿐임을 보이려면, 점 $(x,x')$의 좌표만 보고 원래의 정수 쌍 $(c_0,c_1)$을 거꾸로 되찾을 수 있으면 된다. 실제로 $x=\frac{c_0+c_1\varphi}{p}$에서 $x'=\frac{c_0+c_1\varphi'}{p}$를 빼면 $c_0$이 지워져 $p(x-x')=c_1(\varphi-\varphi')$이 되고, $\varphi\ne\varphi'$이므로</p>
+\[c_1=\frac{p(x-x')}{\varphi-\varphi'},\qquad c_0=px-c_1\varphi\]
+<p>로 $(c_0,c_1)$을 유일하게 되찾을 수 있다. 이렇게 거꾸로 풀 수 있는 일차 변환은 정수 쌍의 바둑판을 기울어진 바둑판 모양으로 옮기므로, 서로 다른 정수 쌍은 서로 다른 점이 되고 두 점 사이의 거리는 일정한 양의 값 아래로 내려가지 않는다. 이 점들을 <b>격자점</b>이라 한다(<a class="ref" href="#fig-box">그림 8</a>의 회색 점).</p>
+<p>이제 한 단계 계산을 따라가 보자. $1/7$을 황금비로 전개하면 $x_0=\frac17$에서 시작한다. 진짜 쪽은 $\varphi$를 곱해 정수 부분(숫자)을 떼고, 켤레 쪽은 진짜 쪽에서 뗀 숫자를 그대로 빼면서 $\varphi'$를 곱한다.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>단계 $k$</th><th>정수 쌍 $(c_0,c_1)$</th><th>진짜 값 $x_k$</th><th>켤레 쪽 값 $x'_k$</th><th>다음 단계에서 나오는 숫자 $d_{k+1}$</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>$(1,0)$</td><td>$\approx 0.1429$</td><td>$\approx 0.1429$</td><td>$0$</td></tr>
+<tr><td>1</td><td>$(0,1)$</td><td>$\approx 0.2311$</td><td>$\approx -0.0883$</td><td>$0$</td></tr>
+<tr><td>2</td><td>$(1,1)$</td><td>$\approx 0.3740$</td><td>$\approx 0.0546$</td><td>$0$</td></tr>
+<tr><td>3</td><td>$(1,2)$</td><td>$\approx 0.6052$</td><td>$\approx -0.0337$</td><td>$0$</td></tr>
+<tr><td>4</td><td>$(2,3)$</td><td>$\approx 0.9792$</td><td>$\approx 0.0208$</td><td>$1$</td></tr>
+<tr><td>5</td><td>$(-4,5)$</td><td>$\approx 0.5843$</td><td>$\approx -1.0129$</td><td>$0$</td></tr>
+</tbody>
+</table></div>
+<p>4단계에서 $\varphi x_4\approx1.5843$이므로 숫자 $1$을 떼고 $x_5\approx0.5843$이 된다. 켤레 쪽에서는 $x'_5=\varphi'x'_4-1\approx(-0.618)\times0.0208-1\approx-1.0129$가 되어 표와 같다.</p>
+<p>왜 켤레 쪽에서는 같은 숫자를 빼면 될까. 정수 쌍이 바뀌는 규칙은 $\varphi^2=\varphi+1$ 하나로 정해진다. $\varphi'$도 같은 방정식 $x^2=x+1$의 해이므로 $\varphi'^2=\varphi'+1$이다. 그래서 $\varphi$ 자리에 $\varphi'$를 넣어도 같은 규칙이 성립하고, 떼어 낸 숫자 $d$는 정수라서 바뀌지 않는다. 곧 한 단계마다
+\[x'_{k+1}=\varphi'\,x'_k-d\]
+이다. 숫자 $d$는 $0$ 또는 $1$이고 $|\varphi'|=\frac{\sqrt5-1}{2}=0.618\ldots&lt;1$이므로 $|x'_{k+1}|\le|\varphi'|\,|x'_k|+1$이다. 이 부등식을 되풀이하면 $x'_k$의 크기는 $1+|\varphi'|+|\varphi'|^2+\cdots=\frac{1}{1-|\varphi'|}=\frac{3+\sqrt5}{2}=2.618\ldots$보다 작게 머문다(처음 값 $|x'_0|=\frac17$이 이보다 작아서 처음 항이 이 한계를 넘지 않는다). 한편 $x_k$는 $0$ 이상 $1$ 미만이다. 그러므로 점 $(x_k,x'_k)$는 모든 단계에서 가로 $0$ 이상 $1$ 미만, 세로 $-2.618\ldots$ 초과 $2.618\ldots$ 미만인 상자 안에(오른쪽 경계 $x=1$과 위·아래 경계는 제외하고) 있다. 이 상자 안에 들어갈 수 있는 정수 쌍 $(c_0,c_1)$이 왜 유한 개뿐인지는 위에서 구한 역공식으로 바로 드러난다. $0\le x&lt;1$이고 $|x'|&lt;2.618\ldots$이면 $|x-x'|&lt;1+2.618\ldots=3.618\ldots$이므로, $p=7$일 때 $|c_1|=\frac{7|x-x'|}{\varphi-\varphi'}&lt;\frac{7\times3.618\ldots}{\sqrt5}\approx11.33$이 되어 정수 $c_1$은 $-11$부터 $11$까지의 $23$가지밖에 될 수 없다. $c_1$이 정해지면 $0\le px&lt;7$이므로 $c_0=px-c_1\varphi$도 각 $c_1$마다 많아야 $7$개의 정수뿐이다. 이 유한한 후보들 가운데 상자 조건을 만족하는 쌍을 세면 정확히 115개이다(<a class="ref" href="#fig-box">그림 8</a>의 회색 점). 어느 단계의 점이든 이 115개 가운데 하나이므로 116번째 점까지 가면 같은 점이 반드시 두 번 나온다(2.2절의 비둘기집 원리). 같은 점이 다시 나오면 그 뒤는 되풀이이므로 전개는 결국 순환한다. 켤레가 더 많은 피조 수에서도 켤레마다 같은 논리가 적용된다.</p>
+<figure class="track-lay" id="fig-box" data-label="그림 8"><div class="fig-body" id="fig-box-app"></div><figcaption>그림 8. 황금비로 $1/7$을 전개할 때 남은 부분이 가질 수 있는 값(회색 점, 격자점 115개)과 실제로 지나간 값(색이 있는 점). 가로축은 진짜 값 $x$, 세로축은 켤레 쪽 값 $x'$이고 두 축의 눈금 간격은 다르다. 연한 주황이 처음, 진한 자주가 나중이며 아래 단추와 막대로 단계 0부터 단계 16(단계 0으로 돌아오는 순간)까지 순서대로 따라갈 수 있다. 지나간 서로 다른 점은 16개이고 그 뒤로는 같은 점들을 되풀이한다.</figcaption></figure>
+<p>살렘 수에서는 이 논리가 막힌다. 크기가 $1$인 켤레 $\beta'$에서는 $|\beta'|=1$이므로 $|x'_{k+1}|\le|x'_k|+(\text{떼어 낸 숫자의 최댓값})$이다. 상한이 단계마다 최대 숫자만큼씩 늘어날 수 있어서, 이 식으로는 모든 점을 담는 고정된 상자를 구할 수 없고 가능한 점의 수가 유한하다는 보장도 사라진다. 점이 실제로 끝없이 퍼지는지는 이 식만으로 알 수 없다. 이것이 피조 수의 증명을 살렘 수에 그대로 쓸 수 없는 이유이다. 다만 상자를 구할 수 없다는 것은 증명이 막힌다는 뜻이지 순환하지 않는다는 뜻이 아니다. <a class="ref" href="#fig-salemwalk">그림 9</a>는 $1/7$을 황금비(피조 수)와 4차 살렘 수로 계산했을 때 켤레 쪽 값 $x'_k$가 어디에 찍히는지를 단계 순서대로 보인다. 이 살렘 수에서도 $1/7$은 결국 순환하지만(순환 전 길이 $4$, 반복 길이 $240$) 그 길이가 그림의 $200$단계보다 길어서 그림 안에서는 같은 점이 다시 나오지 않는다. 그림은 상자를 구할 수 없을 때 점이 어떻게 흩어지는지를 보일 뿐 순환하지 않는다는 증거는 아니다.</p>
+</div>
+<div class="track-expert">
+<p>$\beta>1$이 대수적 정수라 하자. $x_0=1/p$($p$는 소수)에서 시작하는 전개에서 $x_k\in\frac1p\mathbb{Z}[\beta]$. $\sigma_1=\mathrm{id},\sigma_2,\ldots,\sigma_d$를 $\beta\mapsto\beta_i$인 $\mathbb{Q}(\beta)$의 복소 임베딩, $D=\lceil\beta\rceil-1$이라 하자. $x_k^{(i)}=\sigma_i(x_k)$는 $x^{(i)}_{k+1}=\beta_i\,x^{(i)}_k-d_{k+1}$를 만족하고 $|d_{k+1}|\le D$이다.</p>
+<ul>
+<li>$|\beta_i|&lt;1$: $\ \limsup_k|x_k^{(i)}|\le\dfrac{D}{1-|\beta_i|}$.</li>
+<li>$|\beta_i|=1$: $\ |x^{(i)}_k|\le|x_0^{(i)}|+kD$ (이 추정만으로는 유계성이 따르지 않는다).</li>
+</ul>
+<p>$\beta$는 대수적 정수이므로 $\mathbb{Z}[\beta]$는 랭크 $d$인 자유 $\mathbb{Z}$-가군이다. 실수 임베딩 $r$개와 켤레복소수 쌍마다 하나씩 고른 복소 임베딩 $s$개($r+2s=d$)를 실수 임베딩부터 $\sigma_1,\ldots,\sigma_{r+s}$로 다시 번호 매기면 $\{(\sigma_1(y),\ldots,\sigma_{r+s}(y)):y\in\frac1p\mathbb{Z}[\beta]\}\subset\mathbb{R}^{r}\times\mathbb{C}^{s}$는 격자이다. 피조 수이면 점열 $(\sigma_i(x_k))_i$가 한 유계 영역 안에 있으므로 격자점이 유한 개이고 $x_m=x_n$인 $m&lt;n$이 있다. 살렘 수이면 유계 영역이 보장되지 않는다.</p>
+</div>
+<figure class="track-lay" id="fig-salemwalk" data-label="그림 9"><div class="fig-body" id="fig-salemwalk-app"></div><figcaption>그림 9. $1/7$의 켤레 쪽 값 $x'_k$를 처음 200개 점($x_0$부터 $x_{199}$까지)으로 찍은 그림(가로축은 실수 부분, 세로축은 허수 부분). 연한 주황이 처음, 진한 자주가 마지막이며 아래 단추와 막대로 점이 찍히는 순서를 볼 수 있다. 왼쪽은 황금비(피조 수)로, 켤레가 실수라서 점이 한 줄 위에 놓이고 같은 16개 점을 되풀이한다. 오른쪽은 4차 살렘 수 $x^4-x^3-x^2-x+1$에서 크기가 $1$인 복소수 켤레(허수 부분이 양수인 쪽)로 계산한 값이며, 처음 200개 점에서는 같은 점이 두 번 나오지 않았다. 각 칸의 눈금은 해당 점들의 범위에 맞췄다.</figcaption></figure>
+</section>
+</section>
+
+<section id="sec-known">
+<h2>3. 선행 연구: 살렘 수에 대해 알려진 결과</h2>
+<div class="track-lay">
+<ul>
+<li><b>Schmidt의 추측</b>(1980): 살렘 수 진법에서도 모든 유리수가 결국 순환한다. 어떤 살렘 수에 대해서도 증명되지 않았다<a class="cite ref" href="#bib-baker2017">[1]</a>.</li>
+<li><b>Boyd</b>(1989): 차수가 $4$인 모든 살렘 수에서 <em>$1$의</em> 전개가 결국 순환함을 증명했다<a class="cite ref" href="#bib-boyd1989">[2]</a>. 모든 유리수가 아니라 수 $1$ 하나에 대한 결과이다. 이때 1의 전개에서 순환이 시작되기 전의 길이는 항상 $1$이다(<a class="ref" href="#sec-boyd">3.1절</a>에서 증명을 따라간다).</li>
+<li><b>Boyd</b>(1996): 계산과 확률 모델을 바탕으로 차수 $6$인 거의 모든(almost all) 살렘 수에서 $1$의 전개가 순환한다고 예측했다<a class="cite ref" href="#bib-boyd1996">[3]</a>. 이 모델은 켤레 쪽 값의 움직임을 무작위로 가정하는 확률 모델이며, 모델의 예측이지 증명이 아니다. 같은 모델은 차수 $8$인 살렘 수 가운데 일부에서 순환하지 않을 수 있다고 예측한다<a class="cite ref" href="#bib-smyth2015">[10]</a>. 차수 $8$의 계산 자료는 Hichri가 모았다<a class="cite ref" href="#bib-hichri2014">[4]</a>.</li>
+</ul>
+<p>따라서 $1/p$처럼 $1$이 아닌 유리수가 4차 살렘 수 진법에서 순환하는지는 이 글이 데이터로 확인하려는 부분이다.</p>
+</div>
+<div class="track-expert">
+<ul>
+<li>Schmidt 추측: $\beta$ 살렘 수 $\Rightarrow\mathbb{Q}\cap[0,1)\subseteq\mathrm{Per}(\beta)$. 미해결<a class="cite ref" href="#bib-baker2017">[1]</a>.</li>
+<li>Boyd 1989: $d=4$이면 $1$의 전개가 결국 순환함($\beta-\lfloor\beta\rfloor\in\mathrm{Per}(\beta)$)<a class="cite ref" href="#bib-boyd1989">[2]</a>. 순환 전 길이는 $1$ (<a class="ref" href="#thm-boyd">정리 13</a>).</li>
+<li>Boyd 1996: 계산·확률 모델은 거의 모든(almost all) $d=6$ 살렘 수에서 $1$의 전개가 순환한다고 예측<a class="cite ref" href="#bib-boyd1996">[3]</a>; 같은 모델은 $d=8$의 일부에서 비순환 예측<a class="cite ref" href="#bib-smyth2015">[10]</a>; $d=8$ 자료<a class="cite ref" href="#bib-hichri2014">[4]</a>.</li>
+</ul>
+</div>
+<div class="table-wrap" id="tab-known" data-label="표 1">
+<table>
+<caption>표 1. 이미 알려진 것과 이번 연구의 주장</caption>
+<thead><tr><th>알려진 사실 (문헌)</th><th>이번 연구가 다루는 것</th></tr></thead>
+<tbody>
+<tr><td>정수, 피조 수 진법: 모든 유리수가 순환 (증명됨)</td><td>비교 기준으로만 계산</td></tr>
+<tr><td>피조 수도 살렘 수도 아닌 진법: 순환하지 않는 유리수가 있음 (증명됨)</td><td>다루지 않음</td></tr>
+<tr><td>살렘 수: 주로 $1$의 전개를 연구. 차수 4의 모든 살렘 수에서 $1$의 전개만 순환이 증명됨</td><td>4차 살렘 수 진법에서 $1/p$의 전개를 계산으로 관찰 (새로 모으는 데이터)</td></tr>
+</tbody>
+</table>
+</div>
+<p>참고문헌 목록(표 7)과 본문에서 제외한 네 편(참고문헌 아래) 안에서는 $1/p$를 4차 살렘 수 진법에서 체계적으로 계산한 연구를 찾지 못했다. 이것은 그런 연구가 없다는 증명이 아니라, 이 글이 조사한 범위의 결과이다.</p>
+<section id="sec-boyd">
+<h3>3.1 Boyd의 정리: 4차 살렘 수에서 1의 전개</h3>
+<div class="track-lay">
+<p>이 글의 가설이 기대는 정리를 직접 확인해 본다. 4차 살렘 수 $\beta$의 최소다항식의 근은 $\beta,\ \frac1\beta,\ \gamma,\ \bar\gamma$ 넷이고($\bar\gamma=\frac1\gamma$는 크기가 $1$인 켤레복소수), 두 근씩 묶어 전개하면 최소다항식은</p>
+\[\bigl\{(x-\beta)\bigl(x-\tfrac1\beta\bigr)\bigr\}\bigl\{(x-\gamma)(x-\bar\gamma)\bigr\}=(x^2-sx+1)(x^2-tx+1)=x^4-(s+t)x^3+(st+2)x^2-(s+t)x+1=x^4-ax^3+bx^2-ax+1\]
+<p>이다(여기서 $s=\beta+\frac1\beta$, $t=\gamma+\bar\gamma$, $a=s+t$, $b=st+2$이다). 전개하면 계수가 좌우 대칭 꼴이 되고, $\beta$는 대수적 정수라 최소다항식의 계수 $a,b$는 정수이다. 이 $(a,b)$가 4차 살렘 수를 하나씩 정한다. Boyd(1989)는 정수 쌍 $(a,b)$가 4차 살렘 수를 정하는 조건이 $-2a-2&lt;b&lt;2a-2$이고 $b\ne a+1$, $b\ne-a+1$, $b\ne2$임을 증명했다<a class="cite ref" href="#bib-boyd1989">[2]</a>. 아래 표($a=5$로 고정한 예시)에서 $b=-4,\ 2,\ 6$이 빠지는 것이 이 때문이다. 이런 정수 쌍 $(a,b)$가 무한히 많으므로 4차 살렘 수도 무한히 많다.</p>
+<p><b>먼저 계산해 본다.</b> 수 $1$의 전개는 2.3절의 계산을 $x=1$에 똑같이 하는 것이다(첫 숫자는 $\beta$의 정수 부분이고 남은 부분은 $\beta$에서 그 숫자를 뺀 것이다). 예시로 $a=5$로 고정하고 조건을 만족하는 모든 $b$에 대해 $1$의 전개를 계산했다(정확한 정수 계산이다). 순환 전 길이는 모든 경우에 $1$이었다. 표의 둘째 열은 첫 숫자이고 셋째 열은 그 뒤에 되풀이되는 부분이다.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>$b$</th><th>첫 숫자</th><th>되풀이되는 부분</th><th>반복 길이</th></tr></thead>
+<tbody>
+<tr><td>$-11$</td><td>$6$</td><td>$4,\,6,\,4,\,0,\,4,\,6,\,4,\,5,\,5$</td><td>$9$</td></tr>
+<tr><td>$-10$</td><td>$6$</td><td>$4,\,0,\,4,\,5,\,5$</td><td>$5$</td></tr>
+<tr><td>$-9$</td><td>$6$</td><td>$3,\,1,\,3,\,5,\,5$</td><td>$5$</td></tr>
+<tr><td>$-8$</td><td>$6$</td><td>$2,\,2,\,2,\,5,\,5$</td><td>$5$</td></tr>
+<tr><td>$-7$</td><td>$6$</td><td>$1,\,3,\,1,\,5,\,5$</td><td>$5$</td></tr>
+<tr><td>$-6$</td><td>$6$</td><td>$0,\,4,\,0,\,5,\,5$</td><td>$5$</td></tr>
+<tr><td>$-5$</td><td>$5$</td><td>$5,\,4,\,4$</td><td>$3$</td></tr>
+<tr><td>$-3$</td><td>$5$</td><td>$3,\,4,\,4$</td><td>$3$</td></tr>
+<tr><td>$-2$</td><td>$5$</td><td>$2,\,4,\,4$</td><td>$3$</td></tr>
+<tr><td>$-1$</td><td>$5$</td><td>$1,\,4,\,4$</td><td>$3$</td></tr>
+<tr><td>$0$</td><td>$5$</td><td>$0,\,4,\,4$</td><td>$3$</td></tr>
+<tr><td>$1$</td><td>$4$</td><td>$4,\,4,\,3,\,3$</td><td>$4$</td></tr>
+<tr><td>$3$</td><td>$4$</td><td>$2,\,2,\,3,\,3$</td><td>$4$</td></tr>
+<tr><td>$4$</td><td>$4$</td><td>$1,\,1,\,3,\,3$</td><td>$4$</td></tr>
+<tr><td>$5$</td><td>$4$</td><td>$0,\,0,\,3,\,3$</td><td>$4$</td></tr>
+<tr><td>$7$</td><td>$3$</td><td>$1,\,0,\,0,\,1,\,2,\,2$</td><td>$6$</td></tr>
+</tbody>
+</table></div>
+<p>표를 읽으면 $b$의 범위에 따라 모양이 정해진다. $b=-11$은 반복 길이 $9$, $-10\le b\le-6$은 $5$, $-5\le b\le0$은 $3$, $1\le b\le5$는 $4$, $b=7$은 $6$이다. 같은 범위 안에서는 $b$가 하나 커질 때마다 숫자가 규칙적으로 바뀐다. 예를 들어 $b=-9,-8,-7,-6$에서 둘째 숫자는 $3,2,1,0$이다. 그러면 “모든 $a,b$에서 $1$의 전개는 $b$의 범위에 따라 이런 모양으로 순환한다”고 짐작할 수 있다. 이 짐작을 모든 $(a,b)$에 대해 증명한 것이 아래 정리이다.</p>
+<p><b>정리(Boyd, 1989).</b> 모든 4차 살렘 수 $\beta$에서 $1$의 전개는 첫 숫자 다음부터 반복된다. 반복 길이는 $3$, $5$, $9$ 또는 $4$ 이상의 짝수이다<a class="cite ref" href="#bib-boyd1989">[2]</a>.</p>
+<p>증명의 방법은 표에서 읽은 숫자열이 정말 $\beta$의 전개임을 확인하는 것이다. 가장 작은 예 $x^4-x^3-x^2-x+1$($a=1,\ b=-1$, $\beta=\frac{1+\sqrt{13}+2\sqrt{(\sqrt{13}-1)/2}}{4}=1.722\ldots$)으로 따라가 본다. 이 경우 Boyd가 주는 숫자열은 $1,\ 1,0,0,\ 1,0,0,\ 1,0,0,\ldots$(첫 숫자 $1$ 다음 $1,0,0$이 반복)이다.</p>
+<ol>
+<li><b>이 숫자열이 $\beta$에서 나온다.</b> 숫자열로 만든 식 $1=\frac{1}{x}+\bigl(\frac{1}{x^2}+\frac{1}{x^5}+\frac{1}{x^8}+\cdots\bigr)=\frac{1}{x}+\frac{1}{x^2}\cdot\frac{1}{1-x^{-3}}$을 정리한다. $\frac1{x^2}\cdot\frac1{1-x^{-3}}$의 분모와 분자에 $x^3$을 곱하면 $\frac{x}{x^3-1}$이 되므로 $1-\frac1x=\frac{x}{x^3-1}$이다. 양변에 $x(x^3-1)$을 곱해 정리하면 $(x-1)(x^3-1)=x^2$이고, 이것은 $x^4-x^3-x^2-x+1=0$이다. 그래서 $\beta$가 이 식의 해이다.</li>
+<li><b>이 숫자열이 정말 그리디 전개이다.</b> 숫자열이 “매번 가장 큰 숫자를 고른 전개”(그리디 전개)가 되는 조건을 수학자 Parry가 증명했다<a class="cite ref" href="#bib-parry1960">[12]</a>. 각 숫자는 음이 아닌 정수이고, 밑 $\beta$에서 숫자열이 나타내는 급수의 합은 $1$이어야 한다. 첫 숫자가 $1$ 이상이고 모든 숫자가 첫 숫자 이하이며, 둘째 자리 이후 어느 위치에서 시작한 꼬리도 처음 숫자열보다 사전식으로 작아야 한다(앞에서부터 처음 달라지는 자리에서 더 작은 숫자가 나온다). 예에서는 $1,1,0,0,\ldots$에 비해 $1,0,0,1,\ldots$은 둘째 숫자가, $0,\ldots$로 시작하는 꼬리는 첫 숫자가 더 작으므로 조건을 만족한다.</li>
+<li><b>반복 길이.</b> $1,0,0$이 더 짧은 길이로 반복되지 않으므로 반복 길이는 정확히 $3$이다.</li>
+</ol>
+<p>Boyd는 $a,b$를 문자로 둔 채 $b$의 범위에 따라 네 가지 경우로 나누어 같은 확인을 한다. 각 경우의 숫자열은 전공자용 글에 있다(여기서는 줄거리만 쓴다). 그래서 무한히 많은 4차 살렘 수를 한꺼번에 다룬다.</p>
+</div>
+<div class="track-expert">
+<p>$\beta$가 4차 살렘 수이면 켤레가 역수 쌍을 이루므로(명제 6의 증명) 그 근은 $\beta,\beta^{-1},\gamma,\bar\gamma$ ($|\gamma|=1$)이다. $P(x)=x^4-ax^3+bx^2-ax+1=x^2A(x+x^{-1})$($x\ne0$), $A(t)=t^2-at+(b-2)$. $\gamma$를 $\beta$의 비실수 켤레라 하면 $A$의 영점은 $\rho=\beta+\beta^{-1}>2$와 $\theta=\gamma+\bar\gamma\in(-2,2)$이다. 정수 $a,b$에 대해 $P$가 어떤 4차 살렘 수의 최소다항식 $\iff$ $-2a-2&lt;b&lt;2a-2$, $b\ne\pm a+1$, $b\ne2$. 이 동치는 Boyd<a class="cite ref" href="#bib-boyd1989">[2]</a>에 따르며 증명은 Lean에 있다(<code>Salem.quartic_salem_iff</code>, <a href="../lean/Salem/Quartic.lean"><code>Salem/Quartic.lean</code></a>). 모든 4차 살렘 수의 최소다항식이 이 꼴이라는 것은 <code>Salem.salem_minpoly_quartic</code>(<a href="../lean/Salem/Boyd.lean"><code>Salem/Boyd.lean</code></a>)에 있다.</p>
+<div class="thm" id="lem-floor" data-label="보조정리 11">
+<p><b>보조정리 11 (Boyd).</b> <i>$\beta$가 $P$를 최소다항식으로 갖는 4차 살렘 수이면 $\lfloor\beta\rfloor=a+1$ ($-2a-1\le b\le-a-1$); $a$ ($-a\le b\le0$); $a-1$ ($1\le b\le a$); $a-2$ ($a+2\le b\le2a-3$).</i></p>
+</div>
+<p>증명 요지: $a$는 $P$의 네 근 $\beta,\beta^{-1},\gamma,\bar\gamma$의 합이므로 $a=\beta+\beta^{-1}+2\operatorname{Re}\gamma$이고 $-2-\beta^{-1}&lt;\beta-a&lt;2$이다. 한편 $P(x)=(x-\beta)(x-\beta^{-1})(x^2-\theta x+1)$이고 $|\theta|&lt;2$이므로 마지막 인수는 양수이다. 그래서 정수 $k\ge1$에서 $P(k)&lt;0&lt;P(k+1)$이면 $\lfloor\beta\rfloor=k$이다. 위의 부등식만으로는 $\lfloor\beta\rfloor\ge a-3$까지만 알 수 있으므로, $b$의 각 구간에서 이 부호를 확인해야 보조정리의 값이 나온다(계산은 Lean 증명에 있다).</p>
+<div class="thm" id="lem-parry" data-label="보조정리 12">
+<p><b>보조정리 12 (Parry).</b> <i>정수열 $c=(c_1,c_2,\ldots)$가 $c_1>0$, $0\le c_n\le c_1$을 만족하면, $1=\sum_{n\ge1}c_nx^{-n}$의 해 $x>1$이 존재하면(그 해는 유일하다) 그 $x$를 밑으로 하는 1의 전개가 $c$일 필요충분조건은 모든 $n\ge2$에서 $(c_1,c_2,\ldots)>_{\mathrm{lex}}(c_n,c_{n+1},\ldots)$이다. 여기서 $(a_1,a_2,\ldots)>_{\mathrm{lex}}(b_1,b_2,\ldots)$는 어떤 $i\ge0$에서 $a_{1+j}=b_{1+j}$ ($0\le j&lt;i$)이고 $a_{1+i}>b_{1+i}$라는 뜻이다.</i> <a class="cite ref" href="#bib-parry1960">[12]</a>, <a class="cite ref" href="#bib-boyd1989">[2]</a></p>
+</div>
+<div class="proof">
+<p><b>증명.</b> $\beta>1$을 $\sum_{n\ge1}c_n\beta^{-n}=1$의 해라 하고($c_n\le c_1$이므로 급수는 수렴하고, $c_1>0$이므로 $x\mapsto\sum c_nx^{-n}$은 $x>1$에서 순감소하여 해는 많아야 하나이다), $n\ge0$에 대해 꼬리 $r_n=\sum_{k\ge1}c_{n+k}\beta^{-k}$와 $B=\sum_{k\ge1}c_1\beta^{-k}$를 둔다. $r_0=1$, $0\le r_n\le B$이고
+\[
+\beta\,r_{n-1}=c_n+r_n\qquad(n\ge1).\tag{1}
+\]
+$w\ge0$의 자리 숫자와 남은 부분을 <a class="ref" href="#def-beta">정의 3</a>과 같은 식 $x_0(w)=w$, $d_k(w)=\lfloor\beta x_{k-1}(w)\rfloor$, $x_k(w)=\beta x_{k-1}(w)-d_k(w)$로 정한다($w=1$도 같다). 되풀이하면 $x_i(w)=\beta^i w-\sum_{k=1}^{i}d_k(w)\beta^{i-k}$이다. $x_n=x_n(1)$, $d_n=d_n(1)$이라 쓴다. $w=1$에서도 가장 이른 재방문으로 순환 전 길이와 반복 길이를 정한다.</p>
+<p>($\Leftarrow$) 모든 $n\ge2$에서 $(c_n,c_{n+1},\ldots)&lt;_{\mathrm{lex}}(c_1,c_2,\ldots)$이라 하자.</p>
+<p><i>단계 1.</i> $n\ge1$이면 어떤 $m\ge1$에 대해 $r_n\le1+\beta^{-m}(r_{n+m}-1-r_m)$이다. 가정을 $n+1$에 적용하면 $c_{n+1+j}=c_{1+j}$ ($0\le j&lt;i$)이고 $c_{n+1+i}\le c_{1+i}-1$인 $i\ge0$이 있다. $r_n=\sum_{j&lt;i}c_{n+1+j}\beta^{-(j+1)}+\beta^{-i}r_{n+i}$와 $1=r_0=\sum_{j&lt;i}c_{1+j}\beta^{-(j+1)}+\beta^{-i}r_i$에서 앞의 $i$개 항의 합이 서로 같으므로 두 식을 빼면 $r_n=1+\beta^{-i}(r_{n+i}-r_i)$이다. (1)에서 $r_{n+i}-r_i=\beta^{-1}\bigl((c_{n+i+1}-c_{i+1})+r_{n+i+1}-r_{i+1}\bigr)\le\beta^{-1}(r_{n+i+1}-1-r_{i+1})$이므로 $m=i+1$이 답이다.</p>
+<p><i>단계 2.</i> $n\ge1$이면 $r_n\le1$이다. $K=\max(B-1,0)$으로 두고, 모든 $n\ge1$에서 $r_n\le1+K\beta^{-N}$임을 $N$에 대한 귀납으로 보인다. $N=0$은 $r_n\le B\le1+K$이다. $N$에서 $N+1$로는 단계 1의 $m$과 $r_m\ge0$, 귀납 가정($n+m\ge1$)에서
+\[
+r_n\le1+\beta^{-m}(r_{n+m}-1)\le1+\beta^{-m}K\beta^{-N}\le1+K\beta^{-(N+1)}
+\]
+이다($m\ge1$, $\beta>1$). $N\to\infty$로 보내면 $r_n\le1$이다.</p>
+<p><i>단계 3.</i> $n\ge1$이면 $r_n&lt;1$이다. $r_n=1$이라 하면 단계 1에서 $r_{n+m}-1-r_m\ge0$이고 단계 2에서 $r_{n+m}\le1$이므로 $r_m\le0$, 곧 $r_m=0$이다. $r_t=0$이면 (1)에서 $c_{t+1}+r_{t+1}=0$이어서 $r_{t+1}=0$이므로 귀납으로 $t\ge m$에서 $r_t=0$이다. 그러면 $r_{n+m}-1-r_m=-1&lt;0$이 되어 모순이다.</p>
+<p><i>단계 4.</i> $x_n=r_n$, $d_n=c_n$ ($n\ge1$)을 귀납으로 보인다. $x_0=1=r_0$이다. $x_{n-1}=r_{n-1}$이면 (1)에서 $\beta x_{n-1}=c_n+r_n$이고 $c_n\in\mathbb{Z}$, $0\le r_n&lt;1$(단계 3)이므로 $d_n=c_n$, $x_n=r_n$이다.</p>
+<p>($\Rightarrow$) $d_n=c_n$ ($n\ge1$)이라 하자. 먼저 다음을 보인다. <i>사실.</i> $0\le u&lt;v$이면 $(d_1(u),d_2(u),\ldots)&lt;_{\mathrm{lex}}(d_1(v),d_2(v),\ldots)$이다. 자리 숫자열이 모두 같다면 위의 식에서 $x_i(u)-x_i(v)=\beta^i(u-v)$이고, $i\ge1$에서 좌변은 $(-1,1)$에 있는데 우변의 크기 $\beta^i(v-u)$는 $i\to\infty$에서 한없이 커져 모순이다. 그러므로 처음으로 다른 자리 $i+1$이 있고, 앞의 $i$자리는 같으므로 $x_i(u)-x_i(v)=\beta^i(u-v)&lt;0$이다. 따라서 $d_{i+1}(u)=\lfloor\beta x_i(u)\rfloor\le\lfloor\beta x_i(v)\rfloor=d_{i+1}(v)$이고 둘이 다르므로 $d_{i+1}(u)&lt;d_{i+1}(v)$이다.</p>
+<p>$n\ge2$에 대해 $u=x_{n-1}\in[0,1)$, $v=1$로 두면 $d_k(u)=d_{n-1+k}=c_{n-1+k}$ ($k\ge1$)이고 $d_k(1)=c_k$이므로 사실에서 $(c_n,c_{n+1},\ldots)&lt;_{\mathrm{lex}}(c_1,c_2,\ldots)$이다. ∎</p>
+</div>
+<div class="thm" id="thm-boyd" data-label="정리 13">
+<p><b>정리 13 (Boyd 1989).</b> <i>$\beta$가 위의 $P$를 최소다항식으로 갖는 4차 살렘 수이면 $1$의 $\beta$-전개는 $c=(c_1:c_2,\ldots,c_{\lambda+1})$, 곧 $c_1$ 다음부터 $c_2,\ldots,c_{\lambda+1}$이 반복되는 꼴이다(순환 전 길이 $\mu=1$, 반복 길이 $\lambda$. $p$는 소수 기호로 쓰므로 주기를 $\lambda$로 둔다). $c_1=\lfloor\beta\rfloor$이고 $b$에 따라 다음과 같다.</i></p>
+<ul>
+<li>(i-1) $b=-2a-1$: $\lambda=9$, $c=(a+1:\,a-1,\,a+1,\,a-1,\,0,\,a-1,\,a+1,\,a-1,\,a,\,a)$.<br>(i-2) $-2a-1&lt;b\le-a-1$: $\lambda=5$, $c=(a+1:\,-b-a-1,\ 2a+b,\ -b-a-1,\ a,\ a)$.</li>
+<li>(ii) $-a\le b\le0$, $b\ne-a+1$: $\lambda=3$, $c=(a:\,-b,\ a-1,\ a-1)$.</li>
+<li>(iii) $1\le b\le a$, $b\ne2$: $\lambda=4$, $c=(a-1:\,a-b,\ a-b,\ a-2,\ a-2)$.</li>
+<li>(iv) $a+2\le b\le2a-3$: $b_k=(2a-2)-\frac{a-3}{k}$로 두고 $b_{k-1}&lt;b\le b_k$인 $k\ge2$를 잡는다($b_1=a+1$로 둔다). $u=2a-b-2$라 하면 $a+2\le b\le2a-3$에서 $1\le u\le a-4$이고, $b_{k-1}&lt;b\le b_k$는 $(k-1)u&lt;a-3\le ku$와 같으므로 $k=\lceil(a-3)/u\rceil\ge2$가 유일하게 정해진다. $\lambda=2k+2$이고 $c_{2k+2}=c_{2k+3}=a-3$, $c_i=c_{2k+3-i}$ ($k+2\le i\le2k+1$), $c_1=a-2$,
+<br>$k\ge3$: $c_2=2a-b-3$, $c_i=(i-1)(2a-b-2)$ ($3\le i\le k-1$), $c_k=(k-1)(2a-b-2)+1$, $c_{k+1}=(2k-1)a-kb-(2k-3)$;
+<br>$k=2$: $c_2=2a-b-2$, $c_3=3a-2b-1$.</li>
+</ul>
+</div>
+<div class="proof">
+<p><b>증명.</b> 숫자열 $c$를 위와 같이 두고 $P_n(x)=x^n-c_1x^{n-1}-\cdots-c_n$이라 하자. 다음 네 가지를 보인다.</p>
+<ul>
+<li>(A) $P_{\lambda+1}(x)-P_1(x)=P(x)\,Q(x)$이고 $Q$는 (i-1) $(x^2+1)(x^4-x^3+x^2-x+1)$, (i-2) $x^2-x+1$, (ii) $1$, (iii) $x+1$, (iv) $\dfrac{(x^k-1)(x^{k+1}-1)}{(x-1)^2}=(1+x+\cdots+x^{k-1})(1+x+\cdots+x^{k})$이다. 이것은 $a,b$(와 (iv)에서는 $k$)에 대한 다항식 항등식이므로 양변을 전개해 확인한다. 예를 들어 (ii)에서는 $P_4(x)=x^4-ax^3+bx^2-(a-1)x-(a-1)$, $P_1(x)=x-a$이므로 $P_4-P_1=x^4-ax^3+bx^2-ax+1=P$이다. (iii)에서는 $P_5-P_1=x^5-(a-1)x^4-(a-b)x^3-(a-b)x^2-(a-1)x+1$이고 $P(x)(x+1)=x^5-(a-1)x^4+(b-a)x^3+(b-a)x^2-(a-1)x+1$로 같다. (i)와 (iv)는 같은 방식의 더 긴 전개이다. 이 항등식들은 Lean에서 검증했다((i)~(iii)는 <a href="../lean/Salem/BoydSmall.lean"><code>Salem/BoydSmall.lean</code></a>, (iv)는 <a href="../lean/Salem/BoydLarge.lean"><code>Salem/BoydLarge.lean</code></a>의 <code>bl_identity</code>).</li>
+<li>(B) 반복 길이가 정확히 $\lambda$이다. 수열이 둘째 항부터 순수하게 주기 $\lambda$이므로, 최소 주기 $q$가 $\lambda$보다 작다고 가정하고 모순을 보인다. 이때 $q$는 $\lambda$의 진약수이다($\lambda=mq+r$, $0<r<q$이면 $r$도 주기가 되어 최소성에 어긋난다). (i-1) $\lambda=9$: $q\in\{1,3\}$이고 $c_2\ne c_3$이라 $1$이, $c_3\ne c_6$ ($a+1\ne a-1$)이라 $3$이 빠진다. (i-2) $\lambda=5$: $q=1$뿐이고 $q=1$이면 $c_4=c_5$여야 한다. $c_4=-b-a-1$, $c_5=a$이고 $b\ne-2a-1$이므로 다르다. (ii) $\lambda=3$: $q=1$이면 $c_2=c_3$, 곧 $-b=a-1$인데 $b\ne-a+1$이다. (iii) $\lambda=4$: $q=1$이면 $c_3=c_4$, $q=2$이면 $c_2=c_4$이고 둘 다 $a-b=a-2$, 곧 $b=2$를 뜻하는데 $b\ne2$이다. (iv) $\lambda=2k+2$의 진약수는 모두 $k+1$ 이하이다. $k\ge3$이면 $c_2&lt;c_3&lt;\cdots&lt;c_k$이므로 $q\le k-2$는 $c_2\ne c_{2+q}$ 때문에 빠진다. $q=k-1$이면 $c_2=c_{k+1}$, $c_3=c_{k+2}$인데 $c_{k+2}=c_{k+1}$(대칭 $c_i=c_{2k+3-i}$)이라 $c_2=c_3$이 되어 모순이다. $q=k$는 $2k+2$의 약수가 아니고, $q=k+1$은 $c_{k+3}=c_k\ne c_2$ 때문에 빠진다. $k=2$이면 $\lambda=6$이고 $c=(a-2:\,c_2,\,c_3,\,c_3,\,c_2,\,a-3,\,a-3)$이므로 약수 $1,2$는 $c_2\ne c_3$ ($c_2-c_3=b-a-1\ge1$) 때문에, $3$은 $c_3\ne c_6$ ($c_3-c_6=2(a-b+1)\ne0$, $b\ge a+2$) 때문에 빠진다.</li>
+<li>(C) 모든 $c_n\ge0$. (i-1): $a\ge1$이다($-2a-1&lt;2a-2$에서). (i-2): $-2a\le b\le-a-1$에서 $a\ge1$이고, $b\le-a-1$이면 $-b-a-1\ge0$이고 $b\ge-2a$이면 $2a+b\ge0$이다. (ii): $b\le0$이고, $-a\le b&lt;2a-2$에서 $a\ge1$이다. (iii): $b\le a$이고 $1\le b&lt;2a-2$에서 $a\ge2$이다. (iv): $u=2a-b-2$로 두면 $b\le2a-3$에서 $u\ge1$이고, $b_{k-1}&lt;b\le b_k$는 $(k-1)u&lt;a-3\le ku$와 같다. 그러면 $c_2=u-1\ge0$ ($k\ge3$), $c_{k+1}=ku-(a-3)\ge0$ ($(2k-1)a-kb-(2k-3)$에 $b=2a-2-u$를 넣으면 나온다)이다. $k=2$이면 $c_2=u\ge1$이고, $a-3\le2u$이므로 $c_3=2u-(a-3)\ge0$이다. 나머지는 양수이거나 이들의 복사이다.</li>
+<li>(D) 모든 $n\ge2$에서 $(c_1,c_2,\ldots)>_{\mathrm{lex}}(c_n,c_{n+1},\ldots)$. $c_n&lt;c_1$이 모든 $n\ge2$에서 성립하면 충분하다. (i-2): $c_1=a+1$이고 $-b-a-1&lt;a$, $2a+b\le a-1$, $a&lt;a+1$이다. (iv): $k\ge3$이면 $c_k=(k-1)u+1\le a-3$이고 $c_2,\ldots,c_k$ 중 가장 큰 것이 $c_k$이며, $c_{k+1}=ku-(a-3)&lt;u\le a-4$이다(마지막 부등식은 $b\ge a+2$에서). 나머지 항은 이들의 복사이거나 $a-3$이므로 모든 $c_n\le a-3&lt;a-2=c_1$이다($k=2$이면 $c_2=u\le a-4$, $c_3=2u-(a-3)&lt;u$). (ii)에서 $b\ne-a$이면 $-b&lt;a$, (iii)에서 $b\ne1$이면 $a-b&lt;a-1$이므로 역시 $c_n&lt;c_1$이다. 예외 셋은 직접 비교한다. (i-1)($b=-2a-1$): $c_n=c_1=a+1$인 $n\ge2$는 $n\equiv3,7\pmod 9$이다. $n\equiv3$이면 $(c_n,c_{n+1},c_{n+2})=(a+1,a-1,0)$이고 $(c_1,c_2,c_3)=(a+1,a-1,a+1)$이므로 셋째 자리에서 $0&lt;a+1$이다. $n\equiv7$이면 $(c_n,c_{n+1},c_{n+2})=(a+1,a-1,a)$이고 셋째 자리에서 $a&lt;a+1$이다. (ii)($b=-a$): $c_n=c_1=a$인 $n\ge2$는 $n\equiv2\pmod 3$이고 $(c_n,c_{n+1})=(a,a-1)$, $(c_1,c_2)=(a,a)$이므로 둘째 자리에서 $a-1&lt;a$이다. (iii)($b=1$): $c_n=c_1=a-1$인 $n\ge2$는 $n\equiv2,3\pmod 4$이다. $n\equiv2$이면 $(c_n,c_{n+1},c_{n+2})=(a-1,a-1,a-2)$이고 $(c_1,c_2,c_3)=(a-1,a-1,a-1)$이므로 셋째 자리에서 작다. $n\equiv3$이면 $(c_n,c_{n+1})=(a-1,a-2)$, $(c_1,c_2)=(a-1,a-1)$이므로 둘째 자리에서 작다.</li>
+</ul>
+<p>(A)로 $\beta$는 $P_{\lambda+1}(x)=P_1(x)$의 $1$보다 큰 근이다. $t=\beta^{-1}$로 두면 이것은 $(1-c_1t)(1-t^{\lambda})=\sum_{n=2}^{\lambda+1}c_nt^{n}$과 같다. 수열이 둘째 항부터 주기 $\lambda$이므로 $\sum_{n\ge1}c_n\beta^{-n}=c_1t+\dfrac{\sum_{n=2}^{\lambda+1}c_nt^n}{1-t^\lambda}$이고, 앞의 식에서 이 값은 $1$이다. (C)의 $c_n\ge0$, $c_1=\lfloor\beta\rfloor\ge1$, (D)의 사전식 조건에서 나오는 $c_n\le c_1$을 더해 보조정리 12를 쓰면 $c$는 $\beta$의 $1$의 전개이다. 순환 전 길이는 $0$이 아니고($x_0=1\notin[0,1)$이므로 $x_0$은 이후의 어느 $x_j$와도 같지 않다), 남은 부분은 $x_n=\sum_{k>n}c_k\beta^{n-k}$이고 $c_k=c_{k+\lambda}$ ($k\ge2$)이므로 $x_1=x_{1+\lambda}$이다. 또 $1\le i&lt;j&lt;1+\lambda$에서 $x_i=x_j$이면 $j-i$가 $(c_n)_{n\ge2}$의 주기가 되어 (B)에 어긋난다. 그래서 가장 이른 재방문은 $(1,1+\lambda)$이고 순환 전 길이는 정확히 $1$이다. $b$의 구간은 3.1절의 부등식으로 빠짐없이 나뉜다. <span class="qed">∎</span></p>
+</div>
+</div>
+</section>
+</section>
+
+<section id="sec-hypothesis">
+<h2>4. 가설과 검증 방법</h2>
+<div class="track-lay">
+<p><b>이 글의 목적.</b> 지금까지 본 것을 하나로 이으면 이렇다. 정수 밑과 피조 수 밑에서는 모든 유리수가 순환하고, 살렘 수 밑에서는 모르며, 그 가운데 차수가 가장 낮은 4차 살렘 수는 수 $1$의 전개가 순환함이 증명되어 있다. 이 글은 4차 살렘 수 밑에서 $1$ 대신 $1/p$($p$는 소수)가 순환하는지를 계산으로 확인한다.</p>
+</div>
+<div class="thm def" id="hyp-1" data-label="가설 1">
+<p><b>가설 1.</b> 4차 살렘 수 진법에서도 $1/p$의 (그리디) $\beta$-전개는 결국 순환한다.</p>
+</div>
+<div class="track-lay">
+<p>4차를 고른 이유는 살렘 수의 가장 낮은 차수이고, 수 $1$에 대해서는 순환이 증명되어 있어 $1/p$로 넓혀 볼 근거가 가장 분명하기 때문이다. 모든 살렘 수에 대한 주장은 Schmidt의 추측이며 이 글에서는 배경으로만 둔다.</p>
+<p><b>검증 방법.</b> 4차 살렘 수 몇 개와 소수 $p$의 범위를 정하고, 각 쌍에서 $1/p$의 전개를 <a class="ref" href="#sec-method">5절</a>의 오차 없는 계산으로 최대 $L$단계까지 따라간다.</p>
+<ul>
+<li>남은 부분이 같은 값으로 돌아오면(반복이 발견되면) 그 쌍은 순환한다고 확정된다. 계산이 오차 없이 이루어지기 때문이다.</li>
+<li>$L$번의 계산 안에서 반복을 찾지 못하면 “<b>미결</b>”이다. 반례(가설이 틀렸음을 보여 주는 예)가 아니다. 이 글의 방법(정해진 횟수까지 따라가 보는 것)으로는 순환하지 않음을 보일 수 없다(어디까지 계산해도 “그다음에 반복이 시작될지도 모른다”가 남기 때문이다).</li>
+<li>탐색 지표로는 미결 쌍의 켤레 쪽 값(<a class="ref" href="#sec-why">2.7절</a>의 $x'_k$)이 원점에서 얼마나 멀어지는지 볼 수 있다. 그 값의 크기에 상한이 없음을 보이면 비순환이지만, 유한한 단계에서 크기가 커지는 것은 추가 조사의 단서이다. 이번 계산에서는 이 지표를 측정하지 않았다(7절).</li>
+<li>모든 쌍에서 반복이 발견되면 결론은 “계산한 범위 안에서 가설은 그럴듯하다”이다.</li>
+</ul>
+<p>범위는 다음과 같이 정했다. 4차 살렘 수는 방정식 $x^4-ax^3+bx^2-ax+1=0$의 $1$보다 큰 해이고, 정수 $a$, $b$의 쌍 $(a,b)$ 하나가 4차 살렘 수 하나를 정한다. 쌍은 Boyd가 정한 조건<a class="cite ref" href="#bib-boyd1989">[2]</a>(<a class="ref" href="#sec-boyd">3.1절</a>)을 만족하는 것 가운데 $a\ge3$인 것을 모두 썼다($a=1,2$인 쌍 9개는 계산하지 않았다). $1/2$의 경우 $3\le a\le300$(179,397개), 소수 $p\le97$ 전체는 $3\le a\le45$(소수마다 3,957개)까지 계산했다. 한도는 $L=10^6$이다. 한도 안에서 끝나지 않은 2,624쌍 가운데 2,446쌍은 탐지 계산 한도 $L=10^7$번으로 다시 계산했고(5절), 나머지 178쌍은 설정한 시간 내에 계산이 마무리되지 않아 다시 계산하지 않았다.</p>
+<p><b>다루지 않는 것.</b> 차수 $6$ 이상 살렘 수의 계산, 살렘 수에 대한 증명.</p>
+</div>
+<div class="track-expert">
+<p>형식: $\beta$가 차수 $4$인 살렘 수이고 $p$가 소수이면 $1/p\in\mathrm{Per}(\beta)$.</p>
+<ul>
+<li>대상: 차수 $4$ 살렘 수 $\beta$의 유한 목록, 소수 $p\le p_{\max}$(<span class="sym" data-sym="P">$p_{\max}$</span>는 소수 범위의 상한).</li>
+<li>측정: <span class="sym" data-sym="L">$L$</span>을 단계 한도라 할 때 $x_0=1/p$, $x_1,\ldots,x_L$에서 $x_i=x_j$ ($i&lt;j\le L$)인 쌍의 존재 여부. 그런 쌍이 있으면 2.3절에서 정한 가장 이른 재방문 $(i,j)$를 구하고, 순환 전 길이 $\mu=i$, 반복 길이 $\lambda=j-i$를 기록한다. 부등식 $j\le L$은 $L=10^6$의 전수 기억 단계의 조건이고, Brent의 $10^7$번 재시도에서 $L$은 탐지 단계의 계산 한도이다(5절).</li>
+<li>반복 발견: $1/p\in\mathrm{Per}(\beta)$ (정확 계산).</li>
+<li>미결: 계산 한도 $L$ 안에서 반복을 찾지 못함(비순환의 증거가 아님. 반복 위치가 $L$보다 앞이어도 탐지에 더 많은 계산이 필요할 수 있다, 5절).</li>
+<li>탐색 지표(이번 계산에서는 측정하지 않았다): 미결 쌍에서 $k$에 따른 $\max_{2\le\ell\le d}|x^{(\ell)}_k|$의 변화(<a class="ref" href="#sec-why">2.7절</a>). 어느 임베딩 값이 비유계이면 전개는 비순환이다. 유한한 구간에서의 증가는 탐색 지표로만 쓸 수 있다.</li>
+<li>다루지 않는 것: 차수 $6$ 이상 살렘 수의 계산, 살렘 수에 대한 증명.</li>
+<li>범위: $\beta$는 $x^4-ax^3+bx^2-ax+1$의 $1$보다 큰 유일한 실근($(a,b)$는 <a class="ref" href="#sec-boyd">3.1절</a>의 조건), $p=2$는 $3\le a\le300$, 소수 $p\le p_{\max}=97$은 $3\le a\le45$, $L=10^6$ (미결 2,624쌍 중 2,446쌍은 Brent의 탐지 한도 $L=10^7$로 재시도, 5절).</li>
+</ul>
+</div>
+<section id="sec-candidates">
+<h3>4.1 검토한 후보와 제외 사유</h3>
+<div class="table-wrap" id="tab-candidates" data-label="표 2">
+<table>
+<caption>표 2. 검토한 후보 주제</caption>
+<thead><tr><th>후보</th><th>제외 사유</th></tr></thead>
+<tbody>
+<tr><td>정수 진법에서 모든 유리수가 순환한다</td><td>이미 증명된 정리(<a class="ref" href="#sec-integer">2.2절</a>)여서 데이터로 반증할 여지가 없다. 이론 배경으로 쓴다.</td></tr>
+<tr><td>$1/p$의 반복 길이가 최대($p-1$)인 소수의 비율은 (밑이 $2$ 등일 때) 아르틴 상수 $0.3739\ldots$에 가깝다</td><td>일반화된 리만 가설(GRH — 흔히 말하는 리만 가설 자체와 달리, 수체의 데데킨트 제타 함수로 확장한 더 강한 별도의 미해결 추측)을 가정했을 때 Hooley가 정확한 값을 증명했다<a class="cite ref" href="#bib-hooley1967">[5]</a>. 예비 계산(<a class="ref" href="#app-pilot">부록 A</a>)도 그 값과 맞아 새로 알아낼 것이 적다고 판단했다.</td></tr>
+<tr><td>위 비율의 흔들림이 동전 던지기 모델보다 작은가 / 분모를 합성수로 넓히면 어떤가</td><td>열린 문제이지만<a class="cite ref" href="#bib-moree">[8]</a><a class="cite ref" href="#bib-lipomerance">[7]</a> 출발 질문(모든 진법에서의 순환)에서 멀다.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="sec-rationale">
+<h3>4.2 최종 가설의 선정 근거</h3>
+<p>출발 질문에서 진법의 범위만 넓히고 질문 자체는 그대로 유지한다. 실수 진법 가운데 답이 알려지지 않은 유일한 영역(살렘 수)을 겨냥하고, 그 가운데 4차는 수 $1$에 대해 순환이 증명되어 있어 $1/p$로 넓혀 볼 근거가 가장 분명하다. 오차 없는 계산으로 데이터를 직접 만들 수 있다. 가설이 다듬어진 과정은 <a class="ref" href="#app-ai">부록 C</a>에 기록했다.</p>
+</section>
+</section>
+
+<section id="sec-method" data-label="§5">
+<h2>5. 방법</h2>
+<p>앞 절에서 정한 말과 가설을 바탕으로, 무엇을 어떻게 계산했는지 적는다.</p>
+<div class="track-lay">
+<p>컴퓨터의 부동소수점 계산(소수를 유한한 자릿수로 근사해 저장하는 방식)은 오차가 생기므로 그대로 쓰면 “같은 값이 다시 나왔다”를 믿을 수 없다. 그래서 남은 부분을 소수로 두지 않고 정수로만 저장한다. 차수가 $d$인 밑 $\beta$에서는 $\beta^d$를 더 낮은 거듭제곱들의 합으로 바꿔 쓸 수 있다(<a class="ref" href="#sec-conjugates">2.4절</a>의 방정식 때문이다). 그래서 계산 중의 남은 부분은 모두 정수 $d$개를 묶은 $(c_0,\ldots,c_{d-1})$과 분모 $p$로 정확히 적을 수 있다(<a class="ref" href="#sec-why">2.7절</a>의 황금비 예에서는 $d=2$이고 묶음이 $(c_0,c_1)$이었다). 같은 값인지는 이 정수 묶음이 같은지로 판정하므로 오차가 없다.</p>
+<p>저장하는 남은 부분은 끝까지 정수 묶음 그대로이고, 올림이나 버림으로 값을 바꾸는 일은 없다. 근삿값을 쓰는 곳은 다음 자리 숫자(남은 부분에 $\beta$를 곱했을 때의 정수 부분)를 정하는 순간뿐이다. 이 숫자는 정수 계산으로 $\beta$를 아래와 위에서 이진 유리수(분모가 $2$의 거듭제곱인 수)로 감싼다. 이 범위와 계수의 부호를 써서 $\beta x_k$의 아래·위 경계를 계산하고, 두 경계의 정수 부분이 같을 때만 받아들인다. 두 값이 다르면 $\beta$를 더 촘촘히 감싸도록 정밀도를 두 배로 올려서 다시 한다. 곱한 값이 정확히 정수이면 경계가 그 정수의 양쪽에 놓일 수 있다. 파이썬 프로그램은 이를 정수 계산으로 따로 확인하며, 값이 $0$인 경우도 계수로 바로 알아낼 수 있다. 정밀도 한도에 닿으면 추측하지 않고 멈춘다.</p>
+<p>4차 살렘 수는 무한히 많아서 전부를 계산할 수 없고, 표 3의 범위($3\le a\le45$, $p=2$는 $3\le a\le300$)에 들어가는 정수쌍 $(a,b)$마다 하나씩 썼다. 표본 수와 설계는 <a class="ref" href="#tab-design">표 3</a>에 정리했다. 계산은 파이썬 3으로 작성한 프로그램(<code>exploration/prime_table.py</code>, <code>half_table.py</code>)으로 했고, 같은 계산을 브라우저에서 해 볼 수 있게 만든 자바스크립트 정수 엔진(<code>web/js/engine.js</code>)도 있다.</p>
+<p>반복은 남은 부분을 나타내는 정수 묶음이 처음으로 두 번 나온 시점으로 판정한다. 먼저 지나온 묶음을 모두 기억하는 방식으로 $10^6$단계까지 돌렸고, 거기서 끝나지 않은 2,624쌍 가운데 2,446쌍은 기억 없이 반복을 찾는 방식(Brent 방식)으로 $10^7$번의 계산까지 다시 돌렸고, 나머지 178쌍은 설정한 시간 내에 계산이 마무리되지 않아 다시 돌리지 않았다. 두 방식은 같은 정수 계산을 쓰므로 결과의 정확함은 같다. 다만 둘째 방식의 한도 $10^7$은 반복을 찾는 단계의 계산 횟수 한도이다(찾은 뒤 순환 전 길이와 반복 길이를 정확히 구하는 데 계산이 더 든다). 이 방식은 순환 전 길이와 반복 길이의 합이 $10^7$보다 작아도 반복을 찾는 데 $10^7$번보다 많은 계산이 필요할 수 있다. 예를 들어 $(p,a,b)=(7,16,1)$은 순환 전 길이가 2,118,977이고 반복 길이가 4,905,824라서 같은 정수 묶음이 7,024,801번째에 다시 나오지만, 찾는 데 13,294,431번의 계산이 필요해 보관 자료에서는 미결로 남았다. 이 쌍의 순환은 별도 계산으로 확인했으며 보관 자료의 집계는 그대로 두었다. 계산 한도 안에서 반복을 찾지 못하면 보관 자료에 “미결”이라 적는다. 보관 자료의 미결 910쌍은 모두 처음 계산(한도 $10^6$단계)에서 끝나지 않은 쌍이다. 그 가운데 732쌍은 Brent 방식의 재계산에서도 한도 $10^7$번 안에 반복을 찾지 못했고, 178쌍은 설정한 시간 제한으로 재시도하지 않았다.</p>
+<p><b>다시 확인하는 법.</b> 저장소에서 <code>node --test</code>는 엔진의 단위 시험을 돌린다. <code>python exploration/prime_table.py 45 1000000</code>은 소수 표 전체를 다시 만든다(약 50분). 계산 결과가 맞는지는 세 가지로 확인했다. (1) $p=2$의 3,957행이 별도로 먼저 만든 $1/2$ 표와 같다. (2) 무작위로 고른 5개 쌍의 처음 30자리가 아주 정밀한(이진수 800자리) 근삿값 계산과 같다. (3) Brent 방식으로 다시 계산해 확정된 1,714쌍 전체에서 반복이 시작되는 시점과 한 주기 뒤의 상태가 같음을 직접 비교했고(<code>python exploration/prime_unknown.py check-all</code>, $x_{\mu+\lambda}=x_\mu$, 여기서 $\mu$는 순환 전 길이, $\lambda$는 반복 길이), 이미 끝난 10개 쌍($p\ge47$에서 반복 길이가 가장 긴 10쌍)에서 Brent 방식과 전수 기억 방식의 결과가 같음을 교차 확인했다.</p>
+<p><b>설계 변경.</b> 처음 계획은 모든 소수 $p\le97$에서 $a\le300$이었다. 큰 $p$에서 궤도가 매우 길어 한도 안에서 끝나지 않는 쌍이 많아서, $p\ge3$은 $a\le45$로 줄였다. $p=2$는 계산이 가벼워 $a\le300$까지 넓혔다. 공개 데이터는 쓰지 않았고 모든 자료는 이 계산으로 만들었다.</p>
+</div>
+<div class="track-expert">
+<p>$\beta$는 대수적 정수이므로 $m_\beta$는 정수 계수이고 최고차항 계수가 $1$이며 차수가 $d$이다. $m_\beta(\beta)=0$이므로 $\beta^d\in\operatorname{span}_{\mathbb{Z}}(1,\beta,\ldots,\beta^{d-1})$이고</p>
+\[
+x_k=\frac{1}{p}\left(c_0+c_1\beta+\cdots+c_{d-1}\beta^{d-1}\right),\qquad c_j\in\mathbb{Z}.
+\]
+<p><span class="sym" data-sym="ck">$(c_0,\ldots,c_{d-1})\in\mathbb{Z}^d$</span>를 상태로 저장하고 $x_i=x_j$는 상태의 동일성으로 판정한다(표현의 유일성은 $1,\beta,\ldots,\beta^{d-1}$이 $\mathbb{Q}$ 위에서 선형독립이라는 데서 나온다). 자리 숫자 $d_{k+1}=\lfloor\beta x_k\rfloor$는 $\beta$를 이진 유리수 구간(dyadic interval) $[\ell/2^N,(\ell+1)/2^N]$에 가두어 정한다. $\ell\in\mathbb{Z}$이고 $N$은 비트 정밀도이다. $\beta x_k$를 차수 $d$ 미만의 다항식으로 표현하고 거듭제곱마다 아래·위 경계를 구한다. 음수 계수를 곱할 때는 경계의 순서를 바꾸고, 각 항의 경계를 더해 전체 경계를 얻는다. 두 경계의 정수 부분이 같으면 이를 채택하고, 다르면 $N$을 두 배로 올린다. $\beta x_k$가 정확히 정수이면 경계가 정수를 양쪽에서 감쌀 수 있다. 파이썬 구현은 비상수 계수가 모두 $0$인 경우를 정수 연산으로 바로 처리하며, 영벡터의 값도 $0$으로 정해진다. 정밀도 한도에서도 정해지지 않으면 중단한다. 브라우저 엔진(<code>web/js/engine.js</code>)은 먼저 부동소수점 근삿값과 오차 한계가 정수 경계에서 충분히 떨어져 있을 때만 채택하고, 아니면 같은 구간 계산으로 결정한다.</p>
+<p>구현: 파이썬 3 (<code>exploration/prime_table.py</code>, <code>half_table.py</code>, <code>prime_unknown.py</code>), 정수 엔진 <code>web/js/engine.js</code>. 반복 판정: 상태 $(c_0,\ldots,c_3)$의 첫 재방문. 전수 기억 방식은 상태 $x_0,\ldots,x_L$을 검사한다($L=10^6$). $x_L$까지 반복이 없으면 구현상 $x_{L+1}$도 계산하지만 검사하지 않는다. 확정되지 않은 2,624쌍 가운데 2,446쌍은 Brent의 방법으로 탐지 단계의 계산 한도 $L=10^7$번까지 재시도했다(1,714쌍 확정, 732쌍 미결). 반복 위치가 $L$보다 앞이어도 탐지에 더 많은 계산이 필요할 수 있다(예: $(p,a,b)=(7,16,1)$은 $\mu=2{,}118{,}977$, $\lambda=4{,}905{,}824$로 첫 재방문이 $7{,}024{,}801$번째이지만 Brent 탐지에 $13{,}294{,}431$단계가 필요해 보관 자료에서는 미결로 남았으며, 별도 계산으로 순환을 확인하되 보관 자료 집계는 유지했다). 반복을 찾은 뒤 두 길이를 구하는 데 상태 갱신이 정확히 $\lambda+2\mu$번 더 든다. 나머지 178쌍은 설정한 실행 시간 제한으로 재시도하지 않았다. 설계 변경: 초기 계획은 모든 $p\le97$에서 $a\le300$이었으나, $p\ge3$의 긴 궤도로 $a\le45$로 축소하고 $p=2$만 $a\le300$으로 유지했다. 외부 공개 데이터는 사용하지 않고 전량 직접 생성했다. 검증: (1) $p=2$의 3,957행과 별도 $1/2$ 표의 일치, (2) 무작위 5쌍의 앞 30자리와 800-bit 근사 비교, (3) 재시도 확정 1,714쌍 전체에 대한 직접 상태 검증 $x_{\mu+\lambda}=x_\mu$ (<code>python exploration/prime_unknown.py check-all</code>) 및 $p\ge47$ 최장 10쌍의 Brent·전수 기억 교차 확인. 표본과 변수는 <a class="ref" href="#tab-design">표 3</a>. 재현: <code>node --test</code>, <code>python exploration/prime_table.py 45 1000000</code>.</p>
+</div>
+<div class="table-wrap" id="tab-design" data-label="표 3">
+<table>
+<caption>표 3. 실험 설계</caption>
+<thead><tr><th>항목</th><th>내용</th></tr></thead>
+<tbody>
+<tr><td>비교 조건</td><td>소수 $p$, 정수쌍 $(a,b)$ (밑 $\beta$를 정한다)</td></tr>
+<tr><td>고정 조건</td><td>분자 $1$, 시작값 $x_0=1/p$, 그리디 $\beta$-전개, 정확한 정수 계산, 전수 기억에서 검사하는 마지막 상태 $x_{10^6}$, Brent 재시도의 탐지 한도 $10^7$번</td></tr>
+<tr><td>표본 수</td><td>$p=2$, $3\le a\le300$: 179,397쌍. 소수 $p\le97$ 25개, $3\le a\le45$: 쌍 3,957개씩 모두 98,925행 ($p=2$ 포함)</td></tr>
+<tr><td>반복 횟수</td><td>계산이 결정적이어서 같은 쌍을 다시 돌려도 같은 결과이다. 반복 대신 쌍의 수가 표본 수이다.</td></tr>
+<tr><td>측정 변수</td><td>순환 전 길이 $i$와 반복 길이 $j-i$ (<a class="ref" href="#sec-beta">2.3절</a>의 가장 이른 재방문 $x_i=x_j$), 단위는 단계 수. 계산 한도 안에서 반복을 찾지 못하면 “미결”.</td></tr>
+<tr><td>원자료</td><td><code>exploration/prime_table.csv</code>(98,925행; 미결인 행의 두 길이 칸은 모두 <code>unknown</code>), <code>prime_unknown_results.csv</code>(재시도로 확정된 1,714행), <code>prime_unknown_left.csv</code>(재시도했으나 미결인 732쌍, <code>steps_tried</code> 열), <code>half_table_a300.csv</code>(179,397행). 앞의 두 파일의 열은 <code>p,a,b,case,preperiod,period</code>이고, <code>half_table_a300.csv</code>는 $p=2$로 고정이라 <code>p</code>가 없고 <code>digits40</code> 열이 더 있다. 행 하나가 쌍 하나.</td></tr>
+</tbody>
+</table>
+</div>
+<section id="tryit" class="tryit track-lay" aria-label="직접 해 보기">
+  <h3 class="nonum">직접 해 보기</h3>
+  <p>위에서 설명한 오차 없는 정수 엔진(<code>web/js/engine.js</code>)으로 진법과 분수를 골라 브라우저에서 바로 $\beta$-전개를 계산해 볼 수 있다. 분자와 분모는 $2^{53}\approx9\times10^{15}$보다 작은 정수만 정확히 입력할 수 있다.</p>
+  <div class="tryit-controls">
+    <label>진법
+      <select id="ti-preset" aria-label="진법 고르기">
+        <option value="1,-10">10진법</option>
+        <option value="1,-2">2진법</option>
+        <option value="1,-1,-1">황금비 (피조 수, x²−x−1)</option>
+        <option value="1,0,-1,-1">플라스틱 수 (피조 수, x³−x−1)</option>
+        <option value="1,-1,-1,-1,1" selected>4차 살렘 수 (x⁴−x³−x²−x+1)</option>
+        <option value="1,1,0,-1,-1,-1,-1,-1,0,1,1">레머 수 (10차 살렘 수)</option>
+        <option value="custom">직접 입력…</option>
+      </select>
+    </label>
+    <label id="ti-custom-wrap" hidden>기약 최소다항식 계수 (최고차항 계수 1, 5차 이하, 1보다 큰 실근 필요 · 예: 1,-8,4,-8,1)
+      <input id="ti-coeffs" type="text" value="1,-1,-1,-1,1" aria-label="다항식 계수">
+    </label>
+    <label>분수 <span><input id="ti-num" type="number" value="1" min="0" step="1" aria-label="분자"> / <input id="ti-den" type="number" value="7" min="1" step="1" aria-label="분모"></span></label>
+    <label>단계 한도 <input id="ti-max" type="number" value="1000000" min="1" step="1" aria-label="단계 한도"></label>
+    <button id="ti-run" type="button">계산</button>
+    <button id="ti-cancel" type="button" disabled>취소</button>
+  </div>
+  <div id="ti-warn" class="warn" hidden></div>
+  <progress id="ti-progress" max="1" value="0" aria-label="진행률"></progress>
+  <div id="ti-out" aria-live="polite">
+    <p><span id="ti-badge" class="badge"></span> <span id="ti-summary"></span></p>
+    <p class="digits" id="ti-digits"></p>
+  </div>
+  <div class="walk-wrap">
+    <canvas id="ti-walk" width="320" height="320" aria-label="남은 부분의 결정적 궤도 산점도"></canvas>
+    <p class="caption">남은 부분의 결정적 궤도를 켤레 쪽에 투영한 그림이다. 점은 최대 2,000개이며 위치는 부동소수점 근삿값이다. 순환 여부는 위에 표시되는 정수 계수 벡터의 정확한 반복 판정 결과로 확인한다.</p>
+  </div>
+</section>
+</section>
+
+<section id="sec-results"><h2>6. 결과</h2>
+<div class="track-lay">
+<p>(아래에서 $p$는 분모인 소수이고, $(a,b)$는 밑이 되는 4차 살렘 수를 정하는 정수 두 개이다.) 계산한 모든 쌍에서 반례는 나오지 않았다. 반복이 발견되어 순환이 확정된 쌍이 대부분이고, 한도 안에서 끝나지 않은 쌍이 조금 남았다(<a class="ref" href="#tab-total">표 4</a>). 끝나지 않은 쌍은 순환하지 않는다는 뜻이 아니다. 계산을 더 오래 하면 끝날 수 있는 쌍이다.</p>
+<p><b>한 쌍을 끝까지 따라가 보기.</b> 이 절의 표와 그림에서 “순환 확정”이라 한 것은 아래와 같은 계산이 끝났다는 뜻이다. 먼저 계산이 짧은 쌍 하나를 끝까지 따라가 본다. $a=8$, $b=4$이면 방정식은 $x^4-8x^3+4x^2-8x+1=0$이고 밑 $\beta$는 이 방정식의 1보다 큰 유일한 실근 $\frac{4+\sqrt{14}+\sqrt{26+8\sqrt{14}}}{2}=7.6102\ldots$이다(2.4절처럼 $t=x+\frac1x$로 두면 $t^2-8t+2=0$이 되어 풀린다). 이 $\beta$를 밑으로 한 $\frac12$의 전개를 구한다. 방정식에서 $\beta^4=8\beta^3-4\beta^2+8\beta-1$이므로 $\beta$의 네제곱은 언제나 더 낮은 거듭제곱으로 바꿔 쓸 수 있고, 남은 부분은 항상 $\dfrac{c_0+c_1\beta+c_2\beta^2+c_3\beta^3}{2}$ 꼴이다(정수 $c_0,\ldots,c_3$). 이 정수 네 개가 남은 부분을 정확히 나타낸다.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>단계 $k$</th><th>남은 부분의 정수 $(c_0,c_1,c_2,c_3)$</th><th>값 $x_k$</th><th>다음 단계에서 나오는 숫자 $d_{k+1}$</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>$(1,0,0,0)$</td><td>$0.500000$</td><td>$3$</td></tr>
+<tr><td>1</td><td>$(-6,1,0,0)$</td><td>$0.805128$</td><td>$6$</td></tr>
+<tr><td>2</td><td>$(-12,-6,1,0)$</td><td>$0.127229$</td><td>$0$</td></tr>
+<tr><td>3</td><td>$(0,-12,-6,1)$</td><td>$0.968246$</td><td>$7$</td></tr>
+<tr><td>4</td><td>$(-15,8,-16,2)$</td><td>$0.368598$</td><td>$2$</td></tr>
+<tr><td>5</td><td>$(-6,1,0,0)$</td><td>$0.805128$</td><td>$6$</td></tr>
+</tbody>
+</table></div>
+<p>한 단계는 이렇게 계산한다. 3단계의 남은 부분 $\dfrac{-12\beta-6\beta^2+\beta^3}{2}$에 $\beta$를 곱하면 $\dfrac{-12\beta^2-6\beta^3+\beta^4}{2}$이고, $\beta^4$를 위의 식으로 바꾸면 $\dfrac{-1+8\beta-16\beta^2+2\beta^3}{2}$이다. 이 값의 정수 부분이 $7$이므로 숫자 $7$을 떼어 내면(분자에서 $14$를 빼면) $\dfrac{-15+8\beta-16\beta^2+2\beta^3}{2}$, 곧 정수 $(-15,8,-16,2)$가 4단계의 남은 부분이다. 5단계의 정수 $(-6,1,0,0)$은 1단계와 같다. 같은 정수가 다시 나왔으니 그 뒤는 1단계부터 4단계까지가 되풀이된다. 순환 전 길이는 $1$이고 반복 길이는 $4$이며, 전개는 $3,\ 6,0,7,2,\ 6,0,7,2,\ldots$이다. 이 쌍은 손으로 따라갈 수 있고, 표의 모든 쌍에서 “순환 확정”은 이렇게 같은 정수 묶음이 다시 나왔다는 뜻이다. <a class="ref" href="#tryit">직접 해 보기</a>에서 “직접 입력”을 선택하고 계수 $1,-8,4,-8,1$과 분수의 분자 $1$, 분모 $2$를 입력하면 같은 숫자열이 나온다.</p>
+<p>먼저 한 쌍의 결과가 어떤 모양인지 본다. 남은 부분을 차례로 적으면 어느 시점부터 같은 값들이 되풀이된다. 되풀이가 시작되기 전의 구간이 <b>순환 전 길이</b>, 되풀이되는 구간이 <b>반복 길이</b>이다(<a class="ref" href="#fig-rho">그림 10</a>).</p>
+</div>
+<figure class="track-lay" id="fig-rho" data-label="그림 10">
+  <div class="fig-body" id="fig-rho-app"></div>
+  <figcaption>그림 10. 남은 부분의 흐름. 각 점은 실제 계산에서 나온 한 단계의 남은 부분(정수 묶음 $(c_0,c_1,c_2,c_3)$과 값 $x_k$)이다. 점에 마우스를 올리거나 누르면 해당 단계의 구체적인 정수 묶음과 값이 나온다.</figcaption>
+</figure>
+<section id="sec-results-total">
+<h3 class="nonum">6.1 전체</h3>
+<div class="table-wrap" id="tab-total" data-label="표 4">
+<table>
+<caption>표 4. 전체 결과 (소수 $p\le97$, $3\le a\le45$)</caption>
+<thead><tr><th>항목</th><th>값</th></tr></thead>
+<tbody>
+<tr><td>계산한 쌍 $(p,a,b)$</td><td>98,925</td></tr>
+<tr><td>반복이 확정된 쌍 (순환)</td><td>98,015 (99.08%)</td></tr>
+<tr><td>미결 쌍 (처음 계산에서 끝나지 않은 쌍 가운데 Brent 재계산에서 $10^7$번 안에 반복을 찾지 못함 732, 재시도하지 않음 178)</td><td>910 (0.92%)</td></tr>
+<tr><td>순환 전 길이가 $0$인 쌍 (확정된 쌍 가운데)</td><td>0</td></tr>
+<tr><td>순환 전 길이 최댓값 (확정된 쌍 가운데)</td><td>8,354,280 ($p=37$, $a=21$, $b=1$)</td></tr>
+<tr><td>반복 길이 최댓값 (확정된 쌍 가운데)</td><td>4,154,608 ($p=71$, $a=38$, $b=-36$)</td></tr>
+<tr><td>$p=2$, $3\le a\le300$: 쌍 수 / 미결</td><td>179,397 / 0</td></tr>
+</tbody>
+</table>
+</div>
+<div class="track-lay">
+<p>반복이 확정된 쌍 가운데 순환 전 길이가 $0$인 쌍은 하나도 없었다. 즉 $1/p$는 한 번도 곧바로 되풀이에 들어가 있지 않았고, 최소한 한 단계는 지나야 되풀이가 시작되었다.</p>
+</div>
+<div class="track-expert">
+<p>(표 3의 $i=\mu$, $j-i=\lambda$.) $\#\{(p,a,b)\}=98925$, 확정 $98015$, 미결 $910$, $i=0$인 쌍 $0$ (<a class="ref" href="#tab-total">표 4</a>).</p>
+</div>
+</section>
+<section id="sec-results-half">
+<h3 class="nonum">6.2 $1/2$</h3>
+<div class="track-lay">
+<p>$1/2$은 가장 많이 계산했다($3\le a\le300$, 179,397쌍). 모두 반복이 확정되었다. 그 가운데 순환 전 길이가 $1$인 쌍의 비율은 $a$가 클수록 올라갔다. $a$가 3–40이면 89.0%, 41–80이면 94.8%, 81–120이면 96.6%, 121–160이면 97.5%, 161–200이면 98.0%, 201–250이면 98.4%, 251–300이면 98.6%이다.</p>
+<p>순환 전 길이가 $1$이 아닌 쌍은 4,001개(2.2%)이고 아무 곳에나 있지 않았다. $a-b$가 홀수인 쌍이 2,833개이고(주로 $b=a-1,\ a-3,\ a-5,\ldots$ 꼴의 곧은 줄 위이며, $b>a$ 쪽에도 729개가 있다), $a$가 짝수인 $b=0$ 줄 위에 149개가 있다. 나머지 1,019개는 다른 곳에 흩어져 있다(<a class="ref" href="#fig-map">그림 11</a>). 이 가운데 $b=0$과 $b=a-1$($a\ge5$) 두 줄은 순환 전 길이와 반복 길이가 $a$의 식으로 정확히 맞았다. $b=-a$ 줄은 순환 전 길이가 언제나 $1$이면서 반복 길이만 $a$의 식으로 맞았다(<a class="ref" href="#tab-fam">표 5</a>). 이 식은 계산 결과에 맞춘 것이고 증명하지 않았다. 다른 줄의 식은 찾지 못했다.</p>
+</div>
+<div class="track-expert">
+<ul>
+<li>$p=2$, $3\le a\le300$: $179397$쌍 모두 확정. $i=1$인 쌍의 비율: $a\le40$에서 $0.890$, $41$–$80$에서 $0.948$, $81$–$120$에서 $0.966$, $121$–$160$에서 $0.975$, $161$–$200$에서 $0.980$, $201$–$250$에서 $0.984$, $251$–$300$에서 $0.986$.</li>
+<li>$p=2$: $i>1$인 쌍은 $4001$개($2.2\%$)이다. 이 가운데 $a-b$가 홀수인 쌍이 $2833$개(주로 $b=a-1,\,a-3,\ldots$ 꼴의 직선들 위), $a$가 짝수인 $b=0$ 위에 $149$개, 그 밖에 $1019$개이다. $b=0$, $b=a-1$($a\ge5$)은 $(i,j-i)$가 $a$의 식으로 맞고, $b=-a$는 $i=1$이며 $j-i$만 $a$의 식으로 맞는다. <a class="ref" href="#tab-fam">표 5</a>.</li>
+</ul>
+</div>
+<figure class="track-lay" id="fig-map" data-label="그림 11">
+  <div class="fig-body" id="fig-map-app"></div>
+  <figcaption>그림 11. $p=2$의 쌍 $(a,b)$ 지도 ($a\le120$). 회색은 순환 전 길이가 $1$인 쌍, 붉은 점은 그렇지 않은 쌍이다. 점선은 $b=0$, $b=a-1$, $b=-a$이다($b=-a$ 줄에는 붉은 점이 없다).</figcaption>
+</figure>
+<div class="table-wrap" id="tab-fam" data-label="표 5">
+<table class="num text-first">
+<caption>표 5. $p=2$에서 계산 결과에 맞는 (순환 전 길이, 반복 길이)의 식. $b=0$과 $b=-a$는 $3\le a\le300$, $b=a-1$은 $5\le a\le300$에서 확인한 것이며 증명하지 않았다. $a\equiv0\pmod 4$는 $a$가 $4$의 배수($a=4,8,12,\ldots$), $a\equiv2\pmod 4$는 $a$를 $4$로 나눈 나머지가 $2$($a=6,10,14,\ldots$)라는 뜻이다.</caption>
+<thead><tr><th>줄</th><th>(순환 전 길이, 반복 길이)</th><th>확인한 $a$의 수</th><th>일치</th></tr></thead>
+<tbody>
+<tr><td>$b=0$, $a$ 홀수</td><td>$(1,\,18)$</td><td>149</td><td>149</td></tr>
+<tr><td>$b=0$, $a\equiv0 \pmod 4$</td><td>$(a-1,\,4)$</td><td>75</td><td>75</td></tr>
+<tr><td>$b=0$, $a\equiv2 \pmod 4$</td><td>$(3a+6,\,4a+12)$</td><td>74</td><td>74</td></tr>
+<tr><td>$b=a-1$, $a$ 홀수</td><td>$(1,\,30)$</td><td>148</td><td>148</td></tr>
+<tr><td>$b=a-1$, $a\equiv0 \pmod 4$</td><td>$(\tfrac32a+2,\,6a-18)$</td><td>74</td><td>74</td></tr>
+<tr><td>$b=a-1$, $a\equiv2 \pmod 4$</td><td>$(\tfrac32a,\,6a-12)$</td><td>74</td><td>74</td></tr>
+<tr><td>$b=-a$, $a$ 홀수</td><td>$(1,\,15)$</td><td>149</td><td>149</td></tr>
+<tr><td>$b=-a$, $a$ 짝수</td><td>$(1,\,20)$</td><td>149</td><td>149</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="sec-results-primes">
+<h3 class="nonum">6.3 소수가 커질 때</h3>
+<div class="track-lay">
+<p>$p\ge3$에서는 모양이 달랐다. 반복이 확정된 쌍 가운데 순환 전 길이가 $1$인 쌍의 비율이 소수가 커질수록 빠르게 줄었다. $p=3$이면 0.75, $p=7$이면 0.50, $p=43$이면 0.02였고, $p\ge47$에서는 하나도 없었다(<a class="ref" href="#fig-share">그림 12</a>, <a class="ref" href="#tab-prime">표 6</a>). 표 6은 숫자가 많으니 “순환 전 길이 $1$ 비율” 열이 위에서 아래로 줄어드는 것만 보면 된다.</p>
+<p>확정된 쌍에서 관찰된 순환 전 길이와 반복 길이는(중앙값과 최댓값 모두) $p$가 커질수록 대체로 길어지는 경향을 보였고(예를 들어 $p=5$가 $p=3$보다 최댓값이 작거나 $p=71$이 $p=67$보다 중앙값이 작은 등 줄어드는 곳도 있다), 같은 $p$에서도 $a$에 따라 크게 달랐다. 확정된 쌍 가운데 가장 긴 순환 전 길이는 8,354,280이었고($p=37$, $a=21$, $b=1$), 가장 긴 반복 길이는 4,154,608이었다($p=71$, $a=38$, $b=-36$)(<a class="ref" href="#fig-length">그림 13</a>).</p>
+</div>
+<div class="track-expert">
+<ul>
+<li>$p\ge3$: 확정된 쌍 가운데 $i=1$ 비율은 $p$에 따라 단조 감소하고 $p\ge47$에서 $0$ (<a class="ref" href="#tab-prime">표 6</a>).</li>
+<li>확정된 쌍 기준 궤도 길이($\mu+\lambda$)의 중앙값과 최댓값은 $p$가 커질수록 대체로 증가하나 단조는 아님(예: 최댓값 $p=5&lt;p=3$, 중앙값 $p=71&lt;p=67$), 같은 $p$ 안에서도 $a$에 따른 편차가 큼. $\max i=8354280$ $(37,21,1)$, $\max(j-i)=4154608$ $(71,38,-36)$.</li>
+</ul>
+</div>
+<figure class="track-lay" id="fig-share" data-label="그림 12">
+  <div class="fig-body" id="fig-share-app"></div>
+  <figcaption>그림 12. 소수별로 반복이 확정된 쌍 가운데 순환 전 길이가 $1$인 쌍의 비율. $p=2$에서 90%, $p\ge47$에서 0%이다.</figcaption>
+</figure>
+<figure class="track-lay" id="fig-length" data-label="그림 13">
+  <div class="fig-body" id="fig-length-app"></div>
+  <figcaption>그림 13. 소수별 (순환 전 길이 + 반복 길이)의 최댓값(막대)과 중앙값(동그라미)(확정된 쌍 기준). 가로축은 로그 눈금이다.</figcaption>
+</figure>
+<div class="table-wrap" id="tab-prime" data-label="표 6">
+<table class="num">
+<caption>표 6. 소수별 결과 ($3\le a\le45$, 소수마다 3,957쌍). 비율은 반복이 확정된 쌍 가운데 순환 전 길이가 $1$인 쌍의 비율이다.</caption>
+<thead><tr><th>$p$</th><th>미결 쌍</th><th>순환 전 길이 $1$ 비율</th><th>순환 전 길이 최댓값</th><th>반복 길이 최댓값</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>0</td><td>0.901</td><td>468</td><td>750</td></tr>
+<tr><td>3</td><td>0</td><td>0.746</td><td>78,400</td><td>32,460</td></tr>
+<tr><td>5</td><td>0</td><td>0.645</td><td>74,332</td><td>27,450</td></tr>
+<tr><td>7</td><td>1</td><td>0.495</td><td>362,040</td><td>3,172,456</td></tr>
+<tr><td>11</td><td>3</td><td>0.332</td><td>1,813,299</td><td>1,336,368</td></tr>
+<tr><td>13</td><td>6</td><td>0.294</td><td>1,327,067</td><td>2,850,848</td></tr>
+<tr><td>17</td><td>9</td><td>0.209</td><td>2,226,181</td><td>3,971,115</td></tr>
+<tr><td>19</td><td>17</td><td>0.194</td><td>2,785,679</td><td>3,185,460</td></tr>
+<tr><td>23</td><td>10</td><td>0.140</td><td>5,966,836</td><td>2,894,330</td></tr>
+<tr><td>29</td><td>18</td><td>0.103</td><td>8,181,233</td><td>3,108,510</td></tr>
+<tr><td>31</td><td>23</td><td>0.093</td><td>6,972,151</td><td>3,282,560</td></tr>
+<tr><td>37</td><td>24</td><td>0.053</td><td>8,354,280</td><td>3,916,830</td></tr>
+<tr><td>41</td><td>31</td><td>0.030</td><td>6,623,735</td><td>3,877,440</td></tr>
+<tr><td>43</td><td>33</td><td>0.018</td><td>7,775,411</td><td>3,726,030</td></tr>
+<tr><td>47</td><td>39</td><td>0.000</td><td>7,814,883</td><td>3,939,072</td></tr>
+<tr><td>53</td><td>49</td><td>0.000</td><td>8,258,534</td><td>2,937,896</td></tr>
+<tr><td>59</td><td>61</td><td>0.000</td><td>6,144,672</td><td>3,533,940</td></tr>
+<tr><td>61</td><td>61</td><td>0.000</td><td>6,424,698</td><td>2,856,960</td></tr>
+<tr><td>67</td><td>61</td><td>0.000</td><td>7,466,495</td><td>3,892,830</td></tr>
+<tr><td>71</td><td>68</td><td>0.000</td><td>6,859,162</td><td>4,154,608</td></tr>
+<tr><td>73</td><td>63</td><td>0.000</td><td>8,315,185</td><td>4,145,184</td></tr>
+<tr><td>79</td><td>82</td><td>0.000</td><td>5,840,134</td><td>4,143,360</td></tr>
+<tr><td>83</td><td>74</td><td>0.000</td><td>6,277,149</td><td>3,409,806</td></tr>
+<tr><td>89</td><td>87</td><td>0.000</td><td>7,879,305</td><td>3,920,400</td></tr>
+<tr><td>97</td><td>90</td><td>0.000</td><td>7,455,923</td><td>4,139,520</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="sec-results-unresolved">
+<h3 class="nonum">6.4 미결 쌍</h3>
+<div class="track-lay">
+<p>미결 쌍은 910개(0.92%)이고 모두 $p\ge7$이다. 소수가 커질수록 대체로 늘어서 $p=97$에서는 90개이다($p=19$는 17개, $p=23$은 10개처럼 줄어드는 곳도 있다)(<a class="ref" href="#fig-unres">그림 14</a>). 이 쌍들의 목록은 <code>exploration/unresolved.csv</code>에 있다. 결과를 가설에 유리하게 보이려고 빼지 않았다. 미결 쌍에는 반복 위치가 $10^7$번째보다 앞인데도 찾는 데 필요한 계산이 한도를 넘은 쌍이 섞여 있을 수 있다(5절).</p>
+</div>
+<div class="track-expert">
+<p>미결 $910$쌍은 모두 $p\ge7$, 목록 <code>exploration/unresolved.csv</code>.</p>
+</div>
+<figure class="track-lay" id="fig-unres" data-label="그림 14">
+  <div class="fig-body" id="fig-unres-app"></div>
+  <figcaption>그림 14. 소수별 미결 쌍의 수 (소수마다 3,957쌍 가운데).</figcaption>
+</figure>
+</section>
+</section>
+
+<section id="sec-discussion"><h2>7. 논의</h2>
+<div class="track-lay">
+<p><b>가설과 맞는 결과.</b> 확정된 98,015쌍과 $p=2$의 179,397쌍은 모두 순환했다($p=2$, $a\le45$의 3,957쌍은 두 집합에 모두 들어 있다). 반례는 하나도 없었다. 가설 1은 계산 전에 적은 문장 그대로이며 이 결과를 보고 고치지 않았다.</p>
+<p><b>가설과 맞지 않거나 판단할 수 없는 결과.</b> 첫째, 보관 자료에는 910쌍이 미결로 기록되어 있다. 그중 $(p,a,b)=(7,16,1)$은 5절의 별도 계산으로 순환을 확인했다. 나머지 909쌍은 순환 여부를 판단할 수 없다. 둘째, 수 $1$의 경우(Boyd)에는 순환 전 길이가 항상 $1$이었지만 $1/p$에서는 그렇지 않았다. 특히 $p\ge47$에서는 확정된 쌍 가운데 순환 전 길이가 $1$인 쌍이 하나도 없었다. 이것은 $1$에서 알려진 모양이 $1/p$로 그대로 옮겨지지 않는다는 뜻이다. 가설이 틀렸다는 뜻은 아니다. 가설은 순환 여부만 말하고 순환 전 길이를 말하지 않는다.</p>
+<p><b>긴 궤도를 설명할 후보.</b> 남은 부분은 분모가 $p$이고 분자가 정수 $4$개인 수 가운데 일정한 범위 안에 있는 것들이다. 이 범위가 $a$가 클수록 넓어질 수 있고, 그러면 가능한 값이 많아진다(이 글은 이 이유를 증명하지 않았다). 정수 밑에서는 분모가 $n$이면 나머지가 $n$가지였다. 이를 본떠 4차 밑에서는 분모가 $p$일 때 $p^4$가지쯤일 것이라고 어림해 보았다. 그런데 $p=7$, $a=44$, $b=85$에서 순환 전 길이와 반복 길이의 합(같은 정수 묶음이 처음 다시 나오는 단계 번호)이 3,534,496으로 $p^4=2401$의 약 1,472배였다. 어림이 틀렸다. 궤도 길이에는 같은 $p$에서도 큰 차이가 있다.</p><p><b>보관 자료에 미결로 남는 이유.</b> 재시도하지 않은 쌍은 결과가 없고, 재계산한 쌍 중에는 반복을 찾는 데 한도 $L$보다 많은 계산이 필요한 경우가 있을 수 있다. 별도로 순환을 확인한 $(p,a,b)=(7,16,1)$이 그 예이다(5절). 순환 여부를 아직 모르는 쌍에는 실제 비순환도 가능하다. 켤레 쪽 값의 크기 변화는 이번에 측정하지 않았다.</p>
+<p><b>해석 범위와 한계.</b> 이 결과는 $p\le97$, $3\le a\le45$($p=2$는 $3\le a\le300$), 분자 $1$의 범위에 한정된다. 계산 한도는 <a class="ref" href="#tab-design">표 3</a>과 같다. “모든 소수에서 순환한다”는 Schmidt 추측(모든 유리수)의 특수한 경우이며 어떤 살렘 수에서도 증명되지 않았다. 따라서 이 글이 모든 소수에 대해 말할 수 있는 것은 없다. 표 5의 식은 계산에 맞춘 것이고 증명이 아니다. 계산이 정확하다는 것은 반복이 발견된 쌍에만 해당하며, 아직 순환 여부를 모르는 909쌍에 대해서는 아무것도 말하지 못한다.</p>
+</div>
+<div class="track-expert">
+<ul>
+<li>일치: 확정 $98015$쌍, $p=2$의 $179397$쌍($p=2$, $a\le45$의 $3957$쌍은 두 집합에 모두 들어 있다) 모두 $1/p\in\mathrm{Per}(\beta)$. 반례 $0$. 가설은 계산 전 문장 그대로.</li>
+<li>보관 자료 미결: 처음 계산에서 $x_{10^6}$까지 반복을 찾지 못한 쌍 중 $910$쌍(Brent 탐지 한도 $10^7$번 소진 $732$쌍, 미재시도 $178$쌍). 이 가운데 $(7,16,1)$은 5절에서 별도 계산으로 순환을 확인했고, 나머지 $909$쌍의 순환 여부는 미확인이다.</li>
+<li>$x_0=1$ (Boyd): $i=1$. $x_0=1/p$: $p\ge47$에서 확정된 쌍 가운데 $i=1$인 쌍 $0$. 가설 1은 $i$를 주장하지 않는다.</li>
+<li>긴 궤도 후보: 방문하는 상태의 수가 $a$에 의존할 수 있음($p=7,a=44,b=85$: 같은 상태가 처음 다시 나오는 단계 $j=3534496\approx1472\,p^4$. 격자 $\frac1p\mathbb{Z}^4$ 자체는 $a$와 무관하고 무한하다).</li>
+<li>보관 자료 미결 원인 후보: (1) 미재시도($178$쌍) 또는 Brent 탐지 한도 $L$ 부족(예: 별도 확인된 $(7,16,1)$), (2) 실제 비순환(미확인 $909$쌍에서 배제 불가; 켤레 쪽 값의 증가는 미조사).</li>
+<li>범위: $p\le97$, $3\le a\le45$ ($p=2$: $3\le a\le300$), 분자 $1$. 모든 $p$에 대한 명제는 Schmidt 추측의 특수한 경우이고 미해결이다.</li>
+<li>표 5: 데이터에 맞춘 식, 증명 없음.</li>
+</ul>
+</div>
+</section>
+
+<section id="sec-conclusion"><h2>8. 결론</h2>
+<div class="track-lay">
+<p>4차 살렘 수를 밑으로 하는 진법에서 $1/p$가 결국 순환하는지를 오차 없는 정수 계산으로 확인했다. 소수 $p\le97$과 $3\le a\le45$에서 $1/p$의 전개를 계산한 98,925쌍의 보관 자료에서는 98,015쌍(99.08%)은 반복이 발견되어 순환이 확정되었고, 반례는 없었다. $p=2$의 경우 앞 범위를 포함하는 $3\le a\le300$의 179,397쌍 모두에서 반복이 발견되었다. 보관 자료의 미결 910쌍(0.92%) 가운데 732쌍은 계산 한도 $10^7$번 안에서 반복을 찾지 못했고 178쌍은 재시도하지 않았다. 그 910쌍 중 $(p,a,b)=(7,16,1)$은 별도로 순환을 확인했고(5절), 나머지 909쌍의 순환 여부는 아직 모른다. 이 결과는 가설 1과 모순되지 않지만, 계산하지 않은 소수나 밑에 대해서는 아무것도 말하지 못한다.</p>
+<p>이 계산에서 새로 보인 것은 두 가지이다. 첫째, $1/2$에서는 순환 전 길이가 $1$인 쌍이 대부분이고 예외가 여러 직선 위에 모인다. 둘째, 확정된 쌍 가운데 $p\ge47$에서는 순환 전 길이가 $1$인 쌍이 없었고, $p$가 클수록 궤도 길이의 중앙값과 최댓값이 대체로 커졌다. 모든 소수에서 순환하는지는 이 글로 정해지지 않는다. 이것은 Schmidt 추측(모든 유리수)의 특수한 경우이고 어떤 살렘 수에서도 증명되지 않았다.</p>
+</div>
+<div class="track-expert">
+<ul>
+<li>$p\le97$, $3\le a\le45$: $98015/98925$ 확정, 반례 $0$, 미결 $910$. $p=2$, $3\le a\le300$: $179397/179397$ 확정.</li>
+<li>가설 1과 모순 없음. 범위 밖 주장 없음.</li>
+<li>관찰: $p=2$에서 $i>1$인 쌍은 주로 직선 위에 모임; $p\ge47$에서 확정된 쌍 가운데 $i=1$인 쌍 $0$; 확정된 쌍의 궤도 길이 중앙값·최댓값은 $p$에 따라 대체로 증가(비단조).</li>
+<li>모든 $p$에 대한 명제는 Schmidt 추측(모든 유리수)의 특수한 경우이고 미해결이다.</li>
+</ul>
+</div>
+</section>
+
+<section id="sec-bib">
+<h2 class="nonum">참고문헌</h2>
+<ol class="bib">
+<li id="bib-baker2017" data-label="[1]">S. Baker, Z. Masáková, E. Pelantová, T. Vávra, On periodic representations in non-Pisot bases, <em>Monatsh. Math.</em> 184 (2017), 1–19.</li>
+<li id="bib-boyd1989" data-label="[2]">D. W. Boyd, Salem numbers of degree four have periodic expansions, in <em>Théorie des nombres</em> (Québec, 1987), de Gruyter, 1989, 57–64.</li>
+<li id="bib-boyd1996" data-label="[3]">D. W. Boyd, On the beta expansion for Salem numbers of degree 6, <em>Math. Comp.</em> 65 (1996), 861–875.</li>
+<li id="bib-hichri2014" data-label="[4]">H. Hichri, On the beta expansion of Salem numbers of degree 8, <em>LMS J. Comput. Math.</em> 17 (2014), no. 1, 289–301.</li>
+<li id="bib-hooley1967" data-label="[5]">C. Hooley, On Artin's conjecture, <em>J. Reine Angew. Math.</em> 225 (1967), 209–220.</li>
+<li id="bib-lehmer1962" data-label="[6]">D. H. Lehmer, E. Lehmer, Heuristics, anyone?, in <em>Studies in Mathematical Analysis and Related Topics</em>, Stanford Univ. Press, 1962, 202–210.</li>
+<li id="bib-lipomerance" data-label="[7]">S. Li, C. Pomerance, Primitive roots: a survey, <em>RIMS Kôkyûroku</em> 1274 (2002), <a href="https://www.kurims.kyoto-u.ac.jp/~kyodo/kokyuroku/contents/pdf/1274-9.pdf">77–87</a>.</li>
+<li id="bib-moree" data-label="[8]">P. Moree, Artin's primitive root conjecture – a survey, arXiv:math/0412262.</li>
+<li id="bib-schmidt1980" data-label="[9]">K. Schmidt, On periodic expansions of Pisot numbers and Salem numbers, <em>Bull. London Math. Soc.</em> 12 (1980), 269–278.</li>
+<li id="bib-smyth2015" data-label="[10]">C. Smyth, Seventy years of Salem numbers, <em>Bull. London Math. Soc.</em> 47 (2015), 379–395, arXiv:1408.0195.</li>
+<li id="bib-bertrand1977" data-label="[11]">A. Bertrand, Développements en base de Pisot et répartition modulo 1, <em>C. R. Acad. Sci. Paris Sér. A-B</em> 285 (1977), A419–A421.</li>
+<li id="bib-parry1960" data-label="[12]">W. Parry, On the $\beta$-expansions of real numbers, <em>Acta Math. Acad. Sci. Hungar.</em> 11 (1960), 401–416.</li>
+<li id="bib-renyi1957" data-label="[13]">A. Rényi, Representations for real numbers and their ergodic properties, <em>Acta Math. Acad. Sci. Hungar.</em> 8 (1957), 477–493.</li>
+<li id="bib-charlier2022" data-label="[14]">É. Charlier, C. Cisternino, S. Kreczman, On periodic alternate base expansions, <em>J. Number Theory</em> 254 (2024), 184–198; arXiv:2206.01810.</li>
+<li id="bib-hermite1873" data-label="[15]">C. Hermite, Sur la fonction exponentielle, <em>C. R. Acad. Sci. Paris</em> 77 (1873), 18–24, 74–79, 226–233, 285–293.</li>
+<li id="bib-lindemann1882" data-label="[16]">F. Lindemann, Über die Zahl π, <em>Math. Ann.</em> 20 (1882), 213–225.</li>
+<li id="bib-gelfond1934" data-label="[17]">A. Gelfond, Sur le septième problème de Hilbert, <em>Bull. Acad. Sci. URSS, Cl. Sci. Math. Nat.</em> (1934), no. 4, 623–634.</li>
+<li id="bib-schneider1935" data-label="[18]">T. Schneider, Transzendenzuntersuchungen periodischer Funktionen I. Transzendenz von Potenzen, <em>J. Reine Angew. Math.</em> 172 (1935), 65–69.</li>
+</ol>
+<div class="table-wrap" id="tab-bibrole" data-label="표 7">
+<table>
+<caption>표 7. 문헌이 뒷받침하는 부분 (정리·보조정리·명제 번호는 전공자용 글 기준)</caption>
+<thead><tr><th>문헌</th><th>뒷받침하는 부분</th><th>검증된 방식</th></tr></thead>
+<tbody>
+<tr><td>[1] Baker 외</td><td>살렘 수에서 Schmidt 추측이 미해결임 (1, 2.6, 3절)</td><td>증명과 예 (이론)</td></tr>
+<tr><td>[2] Boyd 1989</td><td>4차 살렘 수에서 $1$의 전개가 순환함 (3.1절, 정리 13)</td><td>증명 (이 글이 Lean으로 확인)</td></tr>
+<tr><td>[3] Boyd 1996</td><td>6차 살렘 수의 계산과 확률 모델 (3절)</td><td>계산 실험</td></tr>
+<tr><td>[4] Hichri 2014</td><td>8차 살렘 수의 계산 자료 (3절)</td><td>계산 실험</td></tr>
+<tr><td>[5] Hooley, [6] Lehmer, [7] Li–Pomerance, [8] Moree</td><td>제외한 후보(아르틴 상수)의 배경 (4.1절, 부록 A)</td><td>증명(GRH 가정)과 계산</td></tr>
+<tr><td>[9] Schmidt 1980</td><td>피조 수와 살렘 수 (2.6절, 정리 9, 10)</td><td>증명</td></tr>
+<tr><td>[10] Smyth 2015</td><td>살렘 수의 성질과 8차 모델 예측 (3절)</td><td>개관(survey)</td></tr>
+<tr><td>[11] Bertrand 1977</td><td>피조 수에서 유리수가 순환함 (2.6절)</td><td>증명</td></tr>
+<tr><td>[12] Parry 1960</td><td>자리 숫자열의 허용 조건 (보조정리 12)</td><td>증명</td></tr>
+<tr><td>[13] Rényi 1957</td><td>$\beta$-전개의 정의 (2.3절)</td><td>정의와 증명</td></tr>
+<tr><td>[14] Charlier 외</td><td>Schmidt 필요성 증명의 줄거리 (2.6절)</td><td>증명 (학술지 게재, 본문은 arXiv 판을 읽음)</td></tr>
+<tr><td>[15] Hermite 1873, [16] Lindemann 1882, [17] Gelfond 1934, [18] Schneider 1935</td><td>$e$, $\pi$, $2^{\sqrt2}$가 초월수임 (2.4절, 2.6절, 명제 7의 주)</td><td>증명 (인용만 하고 이 글은 다시 증명하지 않음)</td></tr>
+</tbody>
+</table>
+</div>
+<p><b>제외한 문헌.</b> 처음에는 Stockton(arXiv:1912.10386)의 6차 살렘 수 결과를 근거로 삼으려 했으나, 요약해 둔 주장이 계산 예 ($a=1$, $b=-1$, $p=3$)와 맞지 않아 인용하지 않았다. 내려받아 읽었으나 이 글의 논거로 쓰지 않은 문헌은 Akiyama–Hichri, Kala–Vávra, Rigo–Steiner이다. 가설과 직접 이어지는 결과를 찾지 못해서이다.</p>
+<p><b>출처 검증 방법.</b> 각 문헌은 서지 정보를 출판사 쪽(DOI, 학술지 사이트) 또는 arXiv에서 확인했다. 논문 PDF를 내려받아 본문에서 인용한 정리의 내용을 원문과 대조했고, 4차 살렘 수에 대한 Boyd의 정리는 전체 증명을 Lean에서 확인했고, 본문에서는 일부 단계를 생략했다. 증명 파일을 찾는 법은 <a href="../lean/README.md">Lean 안내</a>에, 실행 방법은 <a href="../REPRODUCE.md">재현 안내</a>에 있다. 인용 전에 AI가 제시한 서지가 실재하는지 확인했다. Charlier 외는 처음에 arXiv 판만 확인했다가, 학술지 게재(J. Number Theory 254, 2024)를 Orbi(리에주 대학 저장소) 기록으로 나중에 확인했다. [15]~[18]은 서지 정보(학술지, 권, 쪽)만 확인했고 증명의 내용은 원문과 대조하지 않았다. 서지 정보는 [15]는 프랑스 국립도서관(BnF) 안내 자료(원본 학술지는 확인하지 못했다), [16]은 Springer 기록과 EuDML, [17]은 MathNet.ru, [18]은 EuDML에서 확인했다. [17]은 일부 자료에 쪽수가 623–630으로 적혀 있어 출판사 기록(MathNet.ru)의 623–634를 따랐고, [18]은 자료에 따라 연도가 1934 또는 1935로 적혀 있어 EuDML의 1935를 따랐다.</p>
+
+</section>
+
+<section id="app-pilot" data-label="부록 A">
+<h2>부록 A. 탐색 기록: 주제 선정 중의 예비 계산</h2>
+<p><b>아르틴 상수 후보.</b> <a class="ref" href="#tab-artin">표 8</a>은 $b$진법에서 $1/p$의 반복 길이가 최대($p-1$)인 소수의 비율이다. $x$는 소수를 탐색한 상한이고, 비율의 분모는 $p\le x$이며 $p\nmid b$인 홀수 소수 $p$의 개수이다. 아르틴 상수는</p>
+\[
+A=\prod_{q\text{는 소수}}\Bigl(1-\frac{1}{q(q-1)}\Bigr)=\Bigl(1-\frac12\Bigr)\Bigl(1-\frac16\Bigr)\Bigl(1-\frac1{20}\Bigr)\cdots=0.3739558\ldots
+\]
+<p>이다<a class="cite ref" href="#bib-moree">[8]</a>. 각 괄호는 “소수 <span class="sym" data-sym="q">$q$</span>에 대한 검사를 통과할 확률”의 어림값으로 읽을 수 있다(<span class="sym" data-sym="prod">$\prod$</span>는 곱, <span class="sym" data-sym="A">$A$</span>는 아르틴 상수). 일반적인 밑에 대해 $q\mid p-1$인 비율을 $1/(q-1)$로, 그중 $b$가 $q$제곱인 비율을 $1/q$로 어림하면 검사에서 탈락하는 비율은 $1/[q(q-1)]$이다. 이 식은 소수별 검사를 독립적으로 보는 어림이다. 예를 들어 $b=8=2^3$은 언제나 세제곱이므로 $q=3$이 $p-1$을 나누는 경우에 모두 탈락한다. Hooley의 공식(4.1절의 일반화된 리만 가설 GRH 가정)에 따른 예측값은 $b=5$에서 $\frac{20}{19}A$, $b=13$에서 $\frac{156}{155}A$, $b=8$에서 $\frac35A$이다<a class="cite ref" href="#bib-hooley1967">[5]</a><a class="cite ref" href="#bib-moree">[8]</a>. 진법 $5$의 차이는 Lehmer 부부의 계산으로 처음 드러났다<a class="cite ref" href="#bib-lehmer1962">[6]</a>.</p>
+
+<div class="table-wrap" id="tab-artin" data-label="표 8">
+<table class="num">
+<caption>표 8. 반복 길이가 최대인 소수의 비율 (<code>exploration/pilot.py</code>)</caption>
+<thead><tr><th>$b$</th><th>$x=10^3$</th><th>$10^4$</th><th>$10^5$</th><th>$10^6$</th><th>예측값</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>0.4012</td><td>0.3827</td><td>0.3757</td><td>0.3738</td><td>0.3740</td></tr>
+<tr><td>3</td><td>0.4096</td><td>0.3879</td><td>0.3783</td><td>0.3744</td><td>0.3740</td></tr>
+<tr><td>5</td><td>0.4337</td><td>0.4010</td><td>0.3955</td><td>0.3934</td><td>0.3936</td></tr>
+<tr><td>8</td><td>0.2335</td><td>0.2256</td><td>0.2251</td><td>0.2245</td><td>0.2244</td></tr>
+<tr><td>10</td><td>0.3614</td><td>0.3806</td><td>0.3772</td><td>0.3758</td><td>0.3740</td></tr>
+<tr><td>13</td><td>0.4096</td><td>0.3725</td><td>0.3794</td><td>0.3767</td><td>0.3764</td></tr>
+</tbody>
+</table>
+</div>
+
+</section>
+
+<section id="app-repro" data-label="부록 B">
+<h2>부록 B. 재현 방법</h2>
+<ul>
+<li>예비 계산: <code>python exploration/pilot.py</code> (Python 3, numpy). 출력은 <code>exploration/pilot_output.txt</code>.</li>
+<li>논문: <code>web/index.html</code>을 브라우저로 연다(설치 불필요).</li>
+<li>소수 표 만들기: <code>python exploration/prime_table.py 45 1000000</code> (약 50분, 코어 12개). 결과는 <code>exploration/prime_table.csv</code>, 요약은 <code>prime_table.md</code>.</li>
+<li>미결 쌍 다시 계산(새 계산): <code>python exploration/prime_unknown.py 10000000 4800</code> (약 81분). <code>prime_unknown_results.csv</code>에 이미 확정된 쌍은 건너뛰며, 벽시계 마감(4800초)에 따라 시작하는 쌍이 달라진다. 새로 확정한 쌍은 같은 파일에 덧붙이고 <code>prime_unknown_left.csv</code>는 덮어쓴다. 제출한 자료를 보존하려면 저장소를 복사한 곳에서 실행한다. 발표한 요약(미결 910)은 보관된 CSV에서 <code>make_summary.py</code>로 다시 만든다.</li>
+<li>$1/2$ 표: 저장소 복사본에서 <code>python exploration/half_table.py 1000000 300</code>을 실행한다(약 1분). 출력 <code>exploration/half_table.csv</code>의 이름을 <code>half_table_a300.csv</code>로 바꿔 복사본의 기존 파일을 덮어쓴다. 그런 뒤 <code>python exploration/half_table.py 200000 120</code>을 실행해 $a\le120$ 판을 <code>exploration/half_table.csv</code>에 만든다. $a\le300$ 요약은 <code>python exploration/make_summary.py</code>(약 1분)가 다시 계산한다.</li>
+<li>요약과 그림의 자료: <code>python exploration/make_summary.py</code>가 <code>exploration/summary.json</code>, <code>web/js/data.js</code>, <code>exploration/unresolved.csv</code>를 만든다.</li>
+<li>엔진 시험: <code>node --test</code> (Node 18 이상). 증명 검사: <code>cd lean &amp;&amp; lake build</code> (Lean 4, Mathlib).</li>
+<li>Lean 증명을 읽는 법: 제출한 ZIP(또는 저장소)의 <code>lean/</code> 폴더에 있다. 논문 항목과 Lean 선언의 대응표는 <code>lean/README.md</code>에 있고, 이 페이지의 링크(<code>../lean/…</code>)는 <code>web/</code>과 <code>lean/</code>이 나란히 있을 때 열린다. Lean을 설치하지 않아도 <code>.lean</code> 파일은 텍스트 편집기로 읽을 수 있다. 빌드로 확인하려면 elan을 설치한 뒤 위의 명령을 실행한다(Mathlib을 내려받아 시간이 오래 걸린다). 이 글에서 Lean에 맡긴 부분은 다음과 같다(보조정리·정리 번호는 전공자용 글 기준).
+<div class="table-wrap"><table>
+<thead><tr><th>논문 항목</th><th>Lean 선언</th><th>파일</th></tr></thead>
+<tbody>
+<tr><td>3.1절: $P$가 4차 살렘 수의 최소다항식일 조건</td><td><code>Salem.quartic_salem_iff</code></td><td><a href="../lean/Salem/Quartic.lean"><code>Salem/Quartic.lean</code></a></td></tr>
+<tr><td>3.1절: 모든 4차 살렘 수의 최소다항식이 $P$ 꼴</td><td><code>Salem.salem_minpoly_quartic</code></td><td><a href="../lean/Salem/Boyd.lean"><code>Salem/Boyd.lean</code></a></td></tr>
+<tr><td>보조정리 11 (부호 계산 포함)</td><td><code>Salem.floor_salem_quartic</code></td><td><a href="../lean/Salem/Quartic.lean"><code>Salem/Quartic.lean</code></a></td></tr>
+<tr><td>정리 13 (i)~(iii)</td><td><code>Salem.boyd_cases_i_ii_iii</code></td><td><a href="../lean/Salem/BoydSmall.lean"><code>Salem/BoydSmall.lean</code></a></td></tr>
+<tr><td>정리 13 (iv)</td><td><code>Salem.boydLarge</code>, <code>Salem.bl_identity</code>, <code>Salem.boydLarge_exists_k</code>, <code>Salem.boydLarge_cond_iff</code></td><td><a href="../lean/Salem/BoydLarge.lean"><code>Salem/BoydLarge.lean</code></a></td></tr>
+<tr><td>정리 13 전체</td><td><code>Salem.boyd_theorem</code></td><td><a href="../lean/Salem/Boyd.lean"><code>Salem/Boyd.lean</code></a></td></tr>
+</tbody>
+</table></div></li>
+<li>원자료(<code>exploration/*.csv</code>)와 위 스크립트는 제출한 ZIP 파일 안에 함께 있다.</li>
+</ul>
+</section>
+
+<section id="app-ai" data-label="부록 C">
+<h2>부록 C. AI 협업 기록</h2>
+<div class="table-wrap" id="tab-ai" data-label="표 9">
+<table>
+<caption>표 9. AI와 작성자의 역할</caption>
+<thead><tr><th>AI(Claude)에게 맡긴 일</th><th>작성자가 직접 판단한 일</th></tr></thead>
+<tbody>
+<tr><td>과제 안내 정리, 후보 가설 제안</td><td>출발 질문 설정, 연구 방향 결정, 증명 검토</td></tr>
+<tr><td>계산 프로그램, 요약·그림 코드, 표 정리, 증명의 Lean 형식화 작업</td><td>연구 범위 결정($1/2$부터 시작, $a$의 범위 확대), 미결 쌍을 더 돌릴지와 프로그램을 다른 언어로 옮기지 않기로 한 결정, 전공자 부분 전체를 Lean으로 검증한다는 결정, 목표를 “모두 증명”에서 “계산 자료와 한계의 정직한 서술”로 조정</td></tr>
+<tr><td>비둘기집 원리 증명 제시</td><td>두 증명의 차이를 짚음 (같아지는 것은 숫자가 아니라 나머지)</td></tr>
+<tr><td>문헌 검색과 원문 대조, 예비 계산</td><td>아르틴 후보 제외 (“이미 답을 알아서 흥미가 식었다”)</td></tr>
+<tr><td>피조 수, 살렘 수, 켤레 설명</td><td>정의의 모호한 점 지적 ($\mathbb{Z}[x]$의 뜻, 차수 기호, $\beta>1$ 조건)</td></tr>
+<tr><td>가설 문장 초안</td><td>가설을 단순한 형태로 확정</td></tr>
+<tr><td>논문 초안과 그림</td><td>비전공자도 읽을 수 있어야 한다는 기준, 그림 형태 지시</td></tr>
+<tr><td>논문 전체의 독립 검토(별도 AI, Codex)와 수정 제안</td><td>지적 가운데 무엇을 고칠지 결정, 미결 쌍을 더 돌리지 않기로 한 결정</td></tr>
+</tbody>
+</table>
+</div>
+<p><b>가설이 바뀐 순서.</b> 2026년 12월 11일에 처음 후보로 삼은 것은 아르틴 상수(반복 길이가 최대인 소수의 비율)였다. 예비 계산(부록 A)이 이론값과 맞아 새로 알아낼 것이 적었고, 작성자도 이미 답을 알아서 흥미가 식었다고 해서 제외했다. 다음으로 비율의 흔들림과 합성수 분모를 검토했으나 출발 질문에서 멀어 제외했다. 같은 날 질문을 “진법의 범위를 넓혀도 유리수는 순환하는가”로 돌려 살렘 수 진법의 $1/p$를 최종 가설로 삼았고, 같은 날 4차 살렘 수로 좁혔다. 12월 12일 이후 계산 결과를 보고 가설을 고치지 않았다.</p>
+</section>
+
+</main>
+</div>
+<div id="pop" role="tooltip" hidden></div>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/glossary.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+<script src="js/data.js"></script>
+<script src="js/figures.js"></script>
+<script src="js/results-figs.js"></script>
+<script src="js/tryit.js"></script>
+</body>
+</html>
